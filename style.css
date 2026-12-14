@@ -38,7 +38,7 @@ h1,h2,h3{font-family:var(--display);font-weight:300;text-transform:uppercase;let
 .nav nav a,.nav-cta{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
 .nav nav a{opacity:.65;transition:opacity .3s}
 .nav nav a:hover{opacity:1}
-.nav-cta{padding:12px 20px;border:1px solid rgba(14,23,35,.25);border-radius:999px;transition:background .3s,color .3s,border-color .3s}
+.nav-cta{padding:12px 20px;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);transition:background .3s,color .3s,border-color .3s}
 .nav-cta:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 a:focus-visible{outline:2px solid var(--ice);outline-offset:4px}
 
