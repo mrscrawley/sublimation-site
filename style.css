@@ -43,7 +43,7 @@ h1,h2,h3{font-family:var(--display);font-weight:300;text-transform:uppercase;let
 a:focus-visible{outline:2px solid var(--berry);outline-offset:4px}
 
 /* первый экран */
-.hero{height:100svh;min-height:560px;overflow:visible;z-index:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--pad) clamp(22px,4vh,40px)}
+.hero{height:100svh;min-height:560px;overflow:visible;z-index:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(72px,11vh,96px) var(--pad) clamp(40px,8vh,90px)}
 .hero-media{position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:opacity,transform}
 /* видео закреплено за страницей и растворяется по прокрутке целиком — краёв нет */
 .hero-media video{width:100%;height:100%;object-fit:cover;object-position:62% 50%;transform:translateX(25%);
@@ -210,6 +210,7 @@ footer{padding:26px var(--pad) 32px;display:flex;justify-content:space-between;g
   .nav nav{display:none}
   .hide-m{display:none}
   .nav-cta{padding:10px 16px}
+  .hero{justify-content:flex-end;padding-bottom:clamp(28px,5vh,48px)}
   .hero-shade{background:linear-gradient(180deg,rgba(var(--bg-rgb),.6) 0%,rgba(var(--bg-rgb),0) 18%,rgba(var(--bg-rgb),0) 34%,rgba(var(--bg-rgb),.82) 50%,rgba(var(--bg-rgb),.96) 60%,var(--bg) 100%)}
   .hero-foot{flex-direction:column;align-items:flex-start}
   .statement{grid-template-columns:1fr}
