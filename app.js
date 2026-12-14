@@ -104,8 +104,8 @@ function draw(p) {
     r = (W * 1.55 / iw) * zoom; x = (W - iw * r) / 2; y = H * .7 - ih * r * .46;
   } else {
     /* широкий экран: облако над текстом стадий, левее приборов */
-    const h0 = Math.min(H * .62, W * .38);
-    r = (h0 / ih) * zoom; x = W * (.48 + cam.x) - iw * r / 2; y = H * (.68 + cam.y) - ih * r * .46;
+    const h0 = Math.min(H * .6, W * .36);
+    r = (h0 / ih) * zoom; x = W * (.6 + cam.x) - iw * r / 2; y = H * (.83 + cam.y) - ih * r;
   }
   const w = Math.round(iw * r), h = Math.round(ih * r);
   /* фон кадров вырезан в прозрачность заранее: фрукты стоят прямо на странице, без маски и рамки */
@@ -132,7 +132,7 @@ function sample(p) {
 const sceneAt = p => p < .12 ? 0 : p < .42 ? 1 : p < .68 ? 2 : p < .85 ? 3 : 4;
 
 /* фазовая диаграмма */
-const pd = document.getElementById('pd'), NS = 'http://www.w3.org/2000/svg';
+const pd = document.getElementById('pd') || document.createElementNS('http://www.w3.org/2000/svg', 'svg'), NS = 'http://www.w3.org/2000/svg';
 const X = T => 30 + (T + 60) / 120 * 222, Y = P => 156 - (Math.log10(P) - Math.log10(.05)) / (Math.log10(2000) - Math.log10(.05)) * 144;
 const sub = [[-48, .05], [-40, .128], [-30, .38], [-20, 1.03], [-10, 2.6], [0, 6.11]], vap = [[0, 6.11], [10, 12.3], [20, 23.4], [30, 42.4], [40, 73.8], [50, 123], [60, 199]];
 const path = a => a.map((q, i) => (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('');
@@ -176,7 +176,7 @@ const fmtP = P => P >= 10 ? Math.round(P) : P.toFixed(P < 1 ? 2 : 1).replace('.'
 if (!reduce) setInterval(() => { if (curP < 10) roll($('vP'), '' + fmtP(Math.max(.01, curP + (Math.random() - .5) * (curP < 1 ? .03 : .3)))); }, 650);
 const stageLight = $('stageLight');
 /* «микроскоп»: соты клеток; слои воды, льда, пара и влаги включаются по стадиям */
-const lensEl = $('lens'), lensCap = $('lensCap');
+const lensEl = $('lens') || document.createElementNS(NS, 'svg'), lensCap = $('lensCap') || document.createElement('b');
 const LCAP = ['вода в клетках', 'кристаллы льда', 'лёд уходит в пар', 'остаточная влага', 'пористый каркас'];
 const LSHOW = [['water'], ['ice'], ['ice', 'vap'], ['mst'], []];
 const lensG = {};
