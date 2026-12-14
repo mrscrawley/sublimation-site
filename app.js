@@ -69,7 +69,7 @@ const TOTAL = SEQ.n1 + SEQ.n2;
 const cv = document.getElementById('seq'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 const frames = new Array(TOTAL);
-const src = i => i < SEQ.n1 ? `media/seqw/a${String(i + 1).padStart(4, '0')}.webp` : `media/seqw/b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp`;
+const src = i => i < SEQ.n1 ? `media/seqx/a${String(i + 1).padStart(4, '0')}.webp` : `media/seqx/b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp`;
 function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return; const im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i === lastDrawn || lastDrawn < 0) dirty = true; }; }
 /* сначала редкая сетка кадров, потом все подряд */
 [8, 4, 2, 1].forEach((step, k) => setTimeout(() => { for (let i = 0; i < TOTAL; i += step) load(i); }, k * 500));
@@ -362,7 +362,7 @@ if (!reduce) {
 if (!reduce) {
   /* разлом по прокрутке: настоящий ролик в замедлении, кадры листаются скроллом */
   const B = window.BRK || { n: 0 }, bc = document.getElementById('brk'), bx = bc.getContext('2d'), bf = [];
-  const bsrc = i => `media/crackw/c${String(i + 1).padStart(4, '0')}.webp`;
+  const bsrc = i => `media/crackx/c${String(i + 1).padStart(4, '0')}.webp`;
   const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; const im = new Image(); im.decoding = 'async'; im.src = bsrc(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown < 0) bDraw(bLast); }; };
   [6, 3, 1].forEach((st, k) => setTimeout(() => { for (let i = 0; i < B.n; i += st) bload(i); }, 300 + k * 400));
   let bShown = -1, bLast = 0;
