@@ -22,14 +22,30 @@ ScrollTrigger.create({ start: 80, onUpdate: s => nav.classList.toggle('solid', s
 
 /* первый экран */
 if (!reduce) {
-  gsap.from('.hero-title .mask>span', { yPercent: 110, duration: 1.5, ease: 'expo.out', stagger: .14, delay: .15 });
-  gsap.from('.hero-meta,.hero-foot', { opacity: 0, y: 24, duration: 1.2, ease: 'power3.out', delay: .9, stagger: .12 });
-  /* верхняя подпись исчезает раньше, чем доезжает до шапки */
-  gsap.fromTo('.hero-meta', { autoAlpha: 1 }, { autoAlpha: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=70', scrub: true } });
-  gsap.from('.hero-media', { scale: 1.18, duration: 2.6, ease: 'power3.out' });
+  /* заставка: логотип собирается, затем шторка уходит вверх и открывает первый экран */
+  const ld = document.getElementById('loader'), D = 1.55;
+  if (lenis) lenis.stop();
+  gsap.timeline({ onComplete: () => { ld.classList.add('gone'); if (lenis) lenis.start(); } })
+    .from('.ld-m>span', { yPercent: 110, duration: .9, ease: 'expo.out', stagger: .1 })
+    .from('.ld-logo i', { scale: 0, duration: .6, ease: 'back.out(3)' }, .35)
+    .to('.ld-logo', { opacity: 0, y: -20, duration: .45, ease: 'power2.in' }, 1.15)
+    .to(ld, { yPercent: -100, duration: .9, ease: 'expo.inOut' }, 1.2);
+  gsap.from('.hero-title .mask>span', { yPercent: 110, duration: 1.5, ease: 'expo.out', stagger: .14, delay: D });
+  gsap.from('.hero-foot', { opacity: 0, y: 24, duration: 1.2, ease: 'power3.out', delay: D + .6 });
+  gsap.from('.hero-media', { scale: 1.18, duration: 2.6, ease: 'power3.out', delay: D - .4 });
   /* видео стоит за страницей; «Принцип» наезжает на него, а оно тает целиком, без края */
   gsap.to('.hero-media', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'center 55%', scrub: true } });
   gsap.to('.hero-title', { yPercent: -18, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+}
+
+if (reduce) document.getElementById('loader').classList.add('gone');
+
+/* курсор-точка: растёт над ссылками и кнопками */
+if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
+  const cur = document.getElementById('cur');
+  const qx = gsap.quickTo(cur, 'x', { duration: .25, ease: 'power3' }), qy = gsap.quickTo(cur, 'y', { duration: .25, ease: 'power3' });
+  addEventListener('pointermove', e => { qx(e.clientX); qy(e.clientY); cur.classList.add('on'); cur.classList.toggle('big', !!e.target.closest('a,button,.rail span,input,textarea')); });
+  document.addEventListener('pointerleave', () => cur.classList.remove('on'));
 }
 
 /* принцип: слова проявляются по прокрутке */
@@ -137,10 +153,14 @@ function railFill(p) {
   for (let i = 1; i < STOPS.length; i++) if (p <= STOPS[i]) return lerp(railEnds[i - 1], railEnds[i], (p - STOPS[i - 1]) / (STOPS[i] - STOPS[i - 1]));
   return railEnds[railEnds.length - 1];
 }
+/* давление «дышит» в последнем знаке, как живой датчик */
+let curP = 1013;
+const fmtP = P => P >= 10 ? Math.round(P) : P.toFixed(P < 1 ? 2 : 1).replace('.', ',');
+if (!reduce) setInterval(() => { if (curP < 10) $('vP').textContent = fmtP(Math.max(.01, curP + (Math.random() - .5) * (curP < 1 ? .03 : .3))); }, 650);
 function ui(p) {
   const s = sample(p), idx = sceneAt(p);
   $('vT').textContent = (s.T > .5 ? '+' : s.T < -.5 ? '−' : '') + Math.abs(Math.round(s.T));
-  $('vP').textContent = s.P >= 10 ? Math.round(s.P) : s.P.toFixed(s.P < 1 ? 2 : 1).replace('.', ',');
+  curP = s.P; $('vP').textContent = fmtP(s.P);
   $('vM').textContent = Math.round(s.M);
   $('gT').classList.toggle('hot', idx === 1 || idx === 3); $('gP').classList.toggle('hot', idx === 2);
   $('gM').classList.toggle('hot', idx >= 2);
@@ -281,6 +301,7 @@ if (!reduce) {
     gsap.to(o, { v: to, duration: 1.8, ease: 'power2.out', scrollTrigger: { trigger: n, start: 'top 90%' }, onUpdate: () => { n.textContent = pre + Math.round(o.v) + suf; } });
   });
   /* производство */
+  gsap.from('.spec-list div', { opacity: 0, y: 24, duration: .9, ease: 'power3.out', stagger: .07, scrollTrigger: { trigger: '.spec-list', start: 'top 85%' } });
   gsap.from('.fact', { opacity: 0, y: 40, duration: 1, ease: 'power3.out', stagger: .12, scrollTrigger: { trigger: '.facts', start: 'top 85%' } });
   /* форматы */
   gsap.from('.fmt', { opacity: 0, y: 70, scale: .9, duration: 1.2, ease: 'power3.out', stagger: .14, scrollTrigger: { trigger: '.formats', start: 'top 82%' } });
