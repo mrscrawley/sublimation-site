@@ -24,6 +24,8 @@ ScrollTrigger.create({ start: 80, onUpdate: s => nav.classList.toggle('solid', s
 if (!reduce) {
   gsap.from('.hero-title .mask>span', { yPercent: 110, duration: 1.5, ease: 'expo.out', stagger: .14, delay: .15 });
   gsap.from('.hero-meta,.hero-foot', { opacity: 0, y: 24, duration: 1.2, ease: 'power3.out', delay: .9, stagger: .12 });
+  /* верхняя подпись исчезает раньше, чем доезжает до шапки */
+  gsap.fromTo('.hero-meta', { autoAlpha: 1 }, { autoAlpha: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=70', scrub: true } });
   gsap.from('.hero-media', { scale: 1.18, duration: 2.6, ease: 'power3.out' });
   /* видео стоит за страницей; «Принцип» наезжает на него, а оно тает целиком, без края */
   gsap.to('.hero-media', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'center 55%', scrub: true } });
