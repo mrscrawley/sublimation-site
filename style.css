@@ -102,6 +102,21 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .rail span{padding-top:14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);transition:color .4s}
 .rail span.on{color:var(--ink)}
 
+/* «микроскоп»: клетка ягоды на каждой стадии */
+.lens{position:absolute;left:var(--pad);bottom:clamp(84px,13vh,116px);margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.lens svg{width:clamp(96px,9.5vw,136px);height:auto;border-radius:50%;background:radial-gradient(circle,#fbeef1,#f6e3e8 72%,rgba(246,227,232,.6));box-shadow:0 0 0 1px var(--line),0 24px 50px -30px rgba(110,20,45,.35)}
+.lens figcaption{display:flex;gap:10px;white-space:nowrap}
+.lens figcaption span{color:var(--berry)}
+.lens figcaption b{font-weight:400;color:var(--ink)}
+.lens .wall>*{fill:none;stroke:rgba(14,23,35,.42);stroke-width:.9;stroke-linejoin:round}
+.lens .water>*{fill:rgba(212,36,94,.2)}
+.lens .ice>*{fill:#fff;stroke:rgba(14,23,35,.5);stroke-width:.8;stroke-linejoin:round}
+.lens .vap>*{fill:rgba(212,36,94,.5);animation:vap 2.4s ease-in infinite}
+@keyframes vap{0%{transform:translateY(4px);opacity:0}25%{opacity:1}100%{transform:translateY(-16px);opacity:0}}
+.lens .mst>*{fill:rgba(212,36,94,.45)}
+.lens g{transition:opacity .9s var(--ease)}
+@media (max-width:900px){.lens{display:none}}
+
 /* подсказка «листайте» */
 .hint{position:absolute;left:50%;bottom:clamp(84px,13vh,110px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;color:var(--mute);opacity:0;pointer-events:none;transition:opacity .6s}
 .hint.on{opacity:1}

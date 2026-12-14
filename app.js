@@ -108,7 +108,7 @@ function draw(p) {
 }
 
 /* камера: на сырье поднос издалека, к результату - ближе */
-const CAM = [[0, 1, 0, 0], [.40, 1.05, .01, -.01], [.66, 1.09, -.01, 0], [.84, 1.12, 0, .01], [1, 1.16, -.025, .02]];
+const CAM = [[0, 1, 0, 0], [.40, 1.05, .01, -.01], [.66, 1.09, -.01, 0], [.84, 1.12, 0, .01], [1, 1.16, .015, .02]];
 function camAt(p) {
   let i = 0; while (i < CAM.length - 2 && p > CAM[i + 1][0]) i++;
   const a = CAM[i], b = CAM[i + 1], t = clamp((p - a[0]) / (b[0] - a[0])), e = t * t * (3 - 2 * t);
@@ -170,6 +170,37 @@ let curP = 1013;
 const fmtP = P => P >= 10 ? Math.round(P) : P.toFixed(P < 1 ? 2 : 1).replace('.', ',');
 if (!reduce) setInterval(() => { if (curP < 10) roll($('vP'), '' + fmtP(Math.max(.01, curP + (Math.random() - .5) * (curP < 1 ? .03 : .3)))); }, 650);
 const stageLight = $('stageLight');
+/* «микроскоп»: соты клеток; слои воды, льда, пара и влаги включаются по стадиям */
+const lensEl = $('lens'), lensCap = $('lensCap');
+const LCAP = ['вода в клетках', 'кристаллы льда', 'лёд уходит в пар', 'остаточная влага', 'пористый каркас'];
+const LSHOW = [['water'], ['ice'], ['ice', 'vap'], ['mst'], []];
+const lensG = {};
+(() => {
+  const S = n => document.createElementNS(NS, n), R = 15, cells = [];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let q = -6; q <= 6; q++) for (let r = -6; r <= 6; r++) {
+    const x = R * 1.5 * q, y = R * Math.sqrt(3) * (r + q / 2);
+    if (Math.hypot(x, y) < 86) cells.push([x + (rnd() - .5) * 3, y + (rnd() - .5) * 3]);
+  }
+  const hex = (x, y, k) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 3 * i; return (x + Math.cos(a) * R * k).toFixed(1) + ',' + (y + Math.sin(a) * R * k).toFixed(1); }).join(' ');
+  const clip = S('clipPath'); clip.id = 'lensClip'; const cc = S('circle'); cc.setAttribute('r', 78); clip.appendChild(cc); lensEl.appendChild(clip);
+  ['water', 'ice', 'vap', 'mst', 'wall'].forEach(k => { const g = S('g'); g.setAttribute('clip-path', 'url(#lensClip)'); g.setAttribute('class', k); lensEl.appendChild(g); lensG[k] = g; });
+  cells.forEach(([x, y], n) => {
+    const w = S('polygon'); w.setAttribute('points', hex(x, y, .93)); lensG.wall.appendChild(w);
+    const wa = S('polygon'); wa.setAttribute('points', hex(x, y, .8)); lensG.water.appendChild(wa);
+    const ic = S('polygon'); const a0 = rnd() * 6; ic.setAttribute('points', Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 3 * i + a0, rr = R * (.35 + rnd() * .25); return (x + Math.cos(a) * rr).toFixed(1) + ',' + (y + Math.sin(a) * rr).toFixed(1); }).join(' ')); lensG.ice.appendChild(ic);
+    const v = S('circle'); v.setAttribute('cx', x + (rnd() - .5) * 8); v.setAttribute('cy', y); v.setAttribute('r', 1.3); v.style.animationDelay = (-rnd() * 2.4).toFixed(2) + 's'; lensG.vap.appendChild(v);
+    if (n % 3 === 0) { const m = S('circle'); m.setAttribute('cx', x + (rnd() - .5) * 10); m.setAttribute('cy', y + (rnd() - .5) * 10); m.setAttribute('r', 1.4); lensG.mst.appendChild(m); }
+  });
+  lensG.ice.classList.add('ice'); lensG.vap.classList.add('vap'); lensG.mst.classList.add('mst'); lensG.water.classList.add('water'); lensG.wall.classList.add('wall');
+  [...lensG.ice.children].forEach(e => e.setAttribute('class', 'ice')); [...lensG.vap.children].forEach(e => e.setAttribute('class', 'vap'));
+  setLens(0);
+})();
+function setLens(i) {
+  for (const k in lensG) if (k !== 'wall') lensG[k].style.opacity = LSHOW[i].includes(k) ? 1 : 0;
+  lensG.wall.style.opacity = i === 4 ? 1 : .55;
+  if (lensCap.textContent !== LCAP[i]) gsap.fromTo(lensCap, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .6, onStart: () => { lensCap.textContent = LCAP[i]; } });
+}
 if (!reduce) {
   document.documentElement.classList.add('js-scenes');
   scenes.forEach((s, i) => { if (i) { gsap.set(s.querySelectorAll('.mask>span'), { yPercent: 110 }); gsap.set(s.querySelectorAll('.no,p'), { opacity: 0 }); } });
@@ -205,7 +236,7 @@ function ui(p) {
   $('gT').classList.toggle('hot', idx === 1 || idx === 3); $('gP').classList.toggle('hot', idx === 2);
   $('gM').classList.toggle('hot', idx >= 2);
   drawTrail(p);
-  if (idx !== active) { showScene(idx, active); active = idx; scenes.forEach((e, i) => e.classList.toggle('on', i === idx)); rail.forEach((e, i) => { e.classList.toggle('on', i <= idx); e.classList.toggle('cur', i === idx); }); }
+  if (idx !== active) { showScene(idx, active); setLens(idx); active = idx; scenes.forEach((e, i) => e.classList.toggle('on', i === idx)); rail.forEach((e, i) => { e.classList.toggle('on', i <= idx); e.classList.toggle('cur', i === idx); }); }
 }
 
 let target = 0, cur = 0, shown = -1;
