@@ -170,57 +170,69 @@ function ui(p) {
 }
 
 let target = 0, cur = 0, shown = -1;
-const procST = ScrollTrigger.create({ trigger: '#process', start: 'top top', end: 'bottom bottom', onUpdate: s => { target = s.progress; } });
+const STEP = !!lenis;
+document.documentElement.classList.toggle('steps', STEP);
+if (!STEP) ScrollTrigger.create({ trigger: '#process', start: 'top top', end: 'bottom bottom', onUpdate: s => { target = s.progress; } });
 
-/* процесс по шагам: один жест трекпада или свайп - одна стадия, между ними ролик доигрывает сам */
-if (lenis) {
-  const yAt = p => procST.start + p * (procST.end - procST.start);
-  let on = false, step = 0, busy = false, quietT = 0, acc = 0, lastWheel = 0, freeUntil = 0, busyT = 0;
+/* процесс как слайды: секция в один экран, страница стоит; один жест - одна стадия, ролик доигрывает сам */
+if (STEP) {
+  const sec = document.getElementById('process'), st = { p: 0 };
+  const top = () => sec.getBoundingClientRect().top + scrollY;
+  let on = false, step = -1, anim = null, armed = true, lastWheel = 0, navJump = false;
+  const play = i => {
+    step = i; anim && anim.kill();
+    anim = gsap.to(st, { p: STOPS[i], duration: 1.35, ease: 'power2.inOut', onUpdate: () => { target = cur = st.p; }, onComplete: () => { anim = null; } });
+  };
   const go = i => {
-    if (i < 0 || i >= STOPS.length) { leave(i < 0 ? -1 : 1); return; }
-    step = i; busy = true; clearTimeout(busyT); busyT = setTimeout(() => { busy = false; }, 1500);
-    lenis.scrollTo(yAt(STOPS[i]), { duration: 1.25, easing: t => 1 - Math.pow(1 - t, 3), force: true, lock: true, onComplete: () => { busy = false; } });
+    if (i < 0) return leave(-1);
+    if (i >= STOPS.length) return leave(1);
+    play(i);
+  };
+  const enter = i => {
+    if (on) return; on = true; lenis.stop();
+    lenis.scrollTo(top(), { duration: .7, easing: t => 1 - Math.pow(1 - t, 3), force: true, lock: true });
+    play(i);
   };
   const leave = dir => {
-    on = false; busy = false; lenis.start(); freeUntil = performance.now() + 1200;
-    const y = dir > 0 ? procST.end + innerHeight * .35 : procST.start - innerHeight * .55;
-    lenis.scrollTo(y, { duration: 1.1, easing: t => 1 - Math.pow(1 - t, 3), force: true });
+    on = false; lenis.start();
+    lenis.scrollTo(dir > 0 ? top() + innerHeight : top() - innerHeight * .6, { duration: 1.1, easing: t => 1 - Math.pow(1 - t, 3), force: true });
   };
-  const enter = fromBelow => {
-    on = true; lenis.stop(); acc = 0;
-    go(fromBelow ? STOPS.length - 1 : 0);
-  };
-  let lastY = scrollY;
-  lenis.on('scroll', ({ scroll }) => {
-    const down = scroll >= lastY; lastY = scroll;
-    if (on || performance.now() < freeUntil) return;
-    if (scroll > procST.start + 2 && scroll < procST.end - 2) enter(!down);
-  });
-  /* один жест = один шаг: инерцию трекпада гасим, пока колесо не затихнет */
+  /* «магнит»: подъехали к секции - она встаёт на весь экран */
+  ScrollTrigger.create({ trigger: sec, start: 'top 45%', end: 'bottom 55%',
+    onEnter: () => { if (!navJump) enter(0); },
+    onEnterBack: () => { if (!navJump) enter(STOPS.length - 1); } });
+  /* меню: переход к «Процессу» сразу включает слайды, переходы через него не цепляются */
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => {
+    navJump = true; on = false; anim && anim.kill(); lenis.start();
+    const isProc = a.getAttribute('href') === '#process';
+    setTimeout(() => { navJump = false; if (isProc) { on = false; enter(0); } }, 1700);
+  }, true));
+  /* один жест = один шаг: новый жест - только после паузы в колесе, хвост инерции игнорируется */
   addEventListener('wheel', e => {
     if (!on) return;
     e.preventDefault();
-    const now = performance.now(), gap = now - lastWheel; lastWheel = now;
-    if (gap > 220) acc = 0;
-    if (busy) return;
-    acc += e.deltaY;
-    if (Math.abs(acc) > 28 && now > quietT) { const d = Math.sign(acc); acc = 0; quietT = now + 900; go(step + d); }
+    const now = performance.now();
+    if (now - lastWheel > 200) armed = true;
+    lastWheel = now;
+    if (!armed || Math.abs(e.deltaY) < 4) return;
+    armed = false;
+    if (anim && anim.progress() < .55) return;
+    go(step + Math.sign(e.deltaY));
   }, { passive: false });
   let ty = null;
   addEventListener('touchstart', e => { if (on) ty = e.touches[0].clientY; }, { passive: true });
   addEventListener('touchmove', e => { if (on) e.preventDefault(); }, { passive: false });
   addEventListener('touchend', e => {
-    if (!on || ty === null || busy) return;
+    if (!on || ty === null) return;
     const dy = ty - e.changedTouches[0].clientY; ty = null;
-    if (Math.abs(dy) > 40) go(step + Math.sign(dy));
+    if (Math.abs(dy) > 40 && !(anim && anim.progress() < .55)) go(step + Math.sign(dy));
   });
   addEventListener('keydown', e => {
-    if (!on || busy) return;
+    if (!on) return;
     const k = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (k) { e.preventDefault(); go(step + k); }
   });
-  /* стадии внизу кликабельны */
-  rail.forEach((r, i) => { r.style.cursor = 'pointer'; r.addEventListener('click', () => { if (!on) { on = true; lenis.stop(); } go(i); }); });
+  rail.forEach((r, i) => { r.style.cursor = 'pointer'; r.addEventListener('click', () => { if (!on) enter(i); else play(i); }); });
 }
 gsap.ticker.add(() => {
   cur = reduce ? target : cur + (target - cur) * .14;
