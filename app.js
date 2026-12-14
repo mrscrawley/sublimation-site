@@ -122,6 +122,21 @@ function drawTrail(p) {
 
 const $ = id => document.getElementById(id), scenes = [...document.querySelectorAll('.scene')], rail = [...document.querySelectorAll('#rail span')];
 let active = -1;
+/* полоска прогресса доходит ровно до конца подписи текущей стадии */
+const STOPS = [.04, .40, .66, .84, .97];
+let railEnds = null;
+function measureRail() {
+  const rb = $('rail').getBoundingClientRect(), r = document.createRange();
+  railEnds = rail.map(s => { r.selectNodeContents(s); const b = r.getBoundingClientRect(); return b.width ? (b.right - rb.left + 6) / rb.width : (s.getBoundingClientRect().left - rb.left + 40) / rb.width; });
+}
+addEventListener('resize', () => { railEnds = null; dirty = true; });
+document.fonts && document.fonts.ready.then(() => { railEnds = null; dirty = true; });
+function railFill(p) {
+  if (!railEnds) measureRail();
+  if (p <= STOPS[0]) return railEnds[0] * p / STOPS[0];
+  for (let i = 1; i < STOPS.length; i++) if (p <= STOPS[i]) return lerp(railEnds[i - 1], railEnds[i], (p - STOPS[i - 1]) / (STOPS[i] - STOPS[i - 1]));
+  return railEnds[railEnds.length - 1];
+}
 function ui(p) {
   const s = sample(p), idx = sceneAt(p);
   $('vT').textContent = (s.T > .5 ? '+' : s.T < -.5 ? '−' : '') + Math.abs(Math.round(s.T));
@@ -129,7 +144,7 @@ function ui(p) {
   $('vM').textContent = Math.round(s.M);
   $('gT').classList.toggle('hot', idx === 1 || idx === 3); $('gP').classList.toggle('hot', idx === 2);
   $('gM').classList.toggle('hot', idx >= 2);
-  $('rail').style.setProperty('--p', p);
+  $('rail').style.setProperty('--p', railFill(p));
   drawTrail(p);
   if (idx !== active) { active = idx; scenes.forEach((e, i) => e.classList.toggle('on', i === idx)); rail.forEach((e, i) => { e.classList.toggle('on', i <= idx); e.classList.toggle('cur', i === idx); }); }
 }
@@ -139,7 +154,6 @@ const procST = ScrollTrigger.create({ trigger: '#process', start: 'top top', end
 
 /* процесс по шагам: один жест трекпада или свайп - одна стадия, между ними ролик доигрывает сам */
 if (lenis) {
-  const STOPS = [.04, .40, .66, .84, .97];
   const yAt = p => procST.start + p * (procST.end - procST.start);
   let on = false, step = 0, busy = false, quietT = 0, acc = 0, lastWheel = 0, freeUntil = 0, busyT = 0;
   const go = i => {
