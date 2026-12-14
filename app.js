@@ -390,16 +390,6 @@ if (!reduce) {
     const to = +n.dataset.count, pre = n.dataset.prefix || '', suf = n.dataset.suffix || '', o = { v: 0 };
     gsap.to(o, { v: to, duration: 1.8, ease: 'power2.out', scrollTrigger: { trigger: n, start: 'top 90%' }, onUpdate: () => { n.textContent = pre + Math.round(o.v) + suf; } });
   });
-  /* применение: за курсором выплывает подходящий формат */
-  const uf = document.getElementById('useFloat');
-  if (matchMedia('(hover:hover)').matches) {
-    const fx = gsap.quickTo(uf, 'left', { duration: .5, ease: 'power3' }), fy = gsap.quickTo(uf, 'top', { duration: .5, ease: 'power3' });
-    document.querySelectorAll('#useList li').forEach(li => {
-      li.addEventListener('pointerenter', () => { if (!uf.src.endsWith(li.dataset.img)) uf.src = li.dataset.img; uf.classList.add('on'); });
-      li.addEventListener('pointerleave', () => uf.classList.remove('on'));
-    });
-    document.getElementById('useList').addEventListener('pointermove', e => { fx(e.clientX + 170); fy(e.clientY); });
-  }
   gsap.from('#useList li', { opacity: 0, y: 30, duration: 1, ease: 'power3.out', stagger: .1, scrollTrigger: { trigger: '#useList', start: 'top 85%' } });
   /* финал: буквы SUBLIME поднимаются одна за другой, вордмарк растянут на всю ширину */
   gsap.from('.wm>span', { yPercent: 105, duration: 1.4, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: '.wordmark', start: 'top 92%' } });
