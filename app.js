@@ -43,8 +43,10 @@ if (reduce) document.getElementById('loader').classList.add('gone');
 /* курсор-точка: растёт над ссылками и кнопками */
 if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
   const cur = document.getElementById('cur');
-  const qx = gsap.quickTo(cur, 'x', { duration: .25, ease: 'power3' }), qy = gsap.quickTo(cur, 'y', { duration: .25, ease: 'power3' });
-  addEventListener('pointermove', e => { qx(e.clientX); qy(e.clientY); cur.classList.add('on'); cur.classList.toggle('big', !!e.target.closest('a,button,.rail span,input,textarea')); });
+  document.documentElement.classList.add('has-cdot');
+  const qx = gsap.quickTo(cur, 'x', { duration: .06, ease: 'none' }), qy = gsap.quickTo(cur, 'y', { duration: .06, ease: 'none' });
+  addEventListener('pointermove', e => { qx(e.clientX); qy(e.clientY); cur.classList.add('on'); cur.classList.toggle('big', !!e.target.closest('a,button,.rail span'));
+    cur.classList.toggle('hide', !!e.target.closest('input,textarea')); });
   document.addEventListener('pointerleave', () => cur.classList.remove('on'));
 }
 
@@ -314,6 +316,13 @@ if (!reduce) {
   });
   /* производство */
   gsap.from('.spec-list div', { opacity: 0, y: 24, duration: .9, ease: 'power3.out', stagger: .07, scrollTrigger: { trigger: '.spec-list', start: 'top 85%' } });
+  /* карта: контур области прорисовывается, затем появляются реки и Елец */
+  const mtl = gsap.timeline({ scrollTrigger: { trigger: '.map', start: 'top 80%' } });
+  mtl.fromTo('.m-reg', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut' })
+     .from('.m-fill', { opacity: 0, duration: 1 }, .8)
+     .from('.m-riv,.m-rl', { opacity: 0, duration: 1, stagger: .08 }, 1.2)
+     .from('.m-city', { opacity: 0, duration: .6 }, 1.6)
+     .from('.m-el', { scale: 0, transformOrigin: '50% 50%', duration: .8, ease: 'back.out(2.5)' }, 1.8);
   gsap.from('.fact', { opacity: 0, y: 40, duration: 1, ease: 'power3.out', stagger: .12, scrollTrigger: { trigger: '.facts', start: 'top 85%' } });
   /* форматы */
   gsap.from('.fmt', { opacity: 0, y: 70, scale: .9, duration: 1.2, ease: 'power3.out', stagger: .14, scrollTrigger: { trigger: '.formats', start: 'top 82%' } });
