@@ -385,6 +385,8 @@ if (!reduce) {
     const to = +n.dataset.count, pre = n.dataset.prefix || '', suf = n.dataset.suffix || '', o = { v: 0 };
     gsap.to(o, { v: to, duration: 1.8, ease: 'power2.out', scrollTrigger: { trigger: n, start: 'top 90%' }, onUpdate: () => { n.textContent = pre + Math.round(o.v) + suf; } });
   });
+  /* финал: буквы SUBLIME поднимаются одна за другой, вордмарк растянут на всю ширину */
+  gsap.from('.wm>span', { yPercent: 105, duration: 1.4, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: '.wordmark', start: 'top 92%' } });
   /* производство */
   gsap.from('.spec-list div', { opacity: 0, y: 24, duration: .9, ease: 'power3.out', stagger: .07, scrollTrigger: { trigger: '.spec-list', start: 'top 85%' } });
   /* карта: контур области прорисовывается, затем появляются реки и Елец */
