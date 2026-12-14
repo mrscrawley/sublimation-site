@@ -91,7 +91,7 @@ function draw(p) {
   if (!im || !im.ok) { for (let d = 1; d < 24 && !(im && im.ok); d++) { im = frames[i - d]; if (im && im.ok) break; im = frames[i + d]; } }
   if (!im || !im.ok) return;
   lastDrawn = i;
-  const iw = im.naturalWidth, ih = im.naturalHeight, zoom = 1 + .04 * p;
+  const iw = im.naturalWidth, ih = im.naturalHeight, cam = camAt(p), zoom = cam.z;
   ctx.clearRect(0, 0, W, H);
   let r, x, y;
   if (H > W) {
@@ -100,12 +100,22 @@ function draw(p) {
   } else {
     /* широкий экран: облако над текстом стадий, левее приборов */
     const h0 = Math.min(H * .62, W * .38);
-    r = (h0 / ih) * zoom; x = W * .48 - iw * r / 2; y = H * .68 - ih * r * .46;
+    r = (h0 / ih) * zoom; x = W * (.48 + cam.x) - iw * r / 2; y = H * (.68 + cam.y) - ih * r * .46;
   }
   const w = Math.round(iw * r), h = Math.round(ih * r);
   /* фон кадров вырезан в прозрачность заранее: фрукты стоят прямо на странице, без маски и рамки */
   ctx.drawImage(im, x, y, w, h);
 }
+
+/* камера: на сырье поднос издалека, к результату - ближе */
+const CAM = [[0, 1, 0, 0], [.40, 1.05, .01, -.01], [.66, 1.09, -.01, 0], [.84, 1.12, 0, .01], [1, 1.16, -.025, .02]];
+function camAt(p) {
+  let i = 0; while (i < CAM.length - 2 && p > CAM[i + 1][0]) i++;
+  const a = CAM[i], b = CAM[i + 1], t = clamp((p - a[0]) / (b[0] - a[0])), e = t * t * (3 - 2 * t);
+  return { z: lerp(a[1], b[1], e), x: lerp(a[2], b[2], e), y: lerp(a[3], b[3], e) };
+}
+/* свет стадий: тёплый, иней, приглушённый вакуум, тёплый, розовый */
+const LIGHT = [[255, 222, 200, .55], [255, 255, 255, .85], [120, 96, 104, .10], [255, 214, 180, .5], [255, 200, 214, .55]];
 
 /* ключевые точки цикла: p, T °C, P мбар, влага % */
 const K = [[0, 4, 1013, 87], [.12, 4, 1013, 87], [.40, -40, 1013, 87], [.50, -40, .5, 87], [.68, -25, .5, 10], [.85, 35, .1, 5], [.93, 20, 1013, 5], [1, 20, 1013, 5]];
@@ -158,17 +168,44 @@ function railFill(p) {
 /* давление «дышит» в последнем знаке, как живой датчик */
 let curP = 1013;
 const fmtP = P => P >= 10 ? Math.round(P) : P.toFixed(P < 1 ? 2 : 1).replace('.', ',');
-if (!reduce) setInterval(() => { if (curP < 10) $('vP').textContent = fmtP(Math.max(.01, curP + (Math.random() - .5) * (curP < 1 ? .03 : .3))); }, 650);
+if (!reduce) setInterval(() => { if (curP < 10) roll($('vP'), '' + fmtP(Math.max(.01, curP + (Math.random() - .5) * (curP < 1 ? .03 : .3)))); }, 650);
+const stageLight = $('stageLight');
+if (!reduce) {
+  document.documentElement.classList.add('js-scenes');
+  scenes.forEach((s, i) => { if (i) { gsap.set(s.querySelectorAll('.mask>span'), { yPercent: 110 }); gsap.set(s.querySelectorAll('.no,p'), { opacity: 0 }); } });
+}
+/* табло: каждая цифра - барабан 0-9 */
+function roll(el, str) {
+  if (el.dataset.v === str) return; el.dataset.v = str;
+  if (!el.classList.contains('roll') || el.childElementCount !== str.length || [...str].some((ch, i) => /\d/.test(ch) !== el.children[i].classList.contains('d'))) {
+    el.classList.add('roll');
+    el.innerHTML = [...str].map(ch => /\d/.test(ch) ? '<span class="d"><span class="s">' + '0123456789'.split('').map(n => '<i>' + n + '</i>').join('') + '</span></span>' : '<span>' + ch + '</span>').join('');
+  }
+  [...str].forEach((ch, i) => { const c = el.children[i]; if (c.classList.contains('d')) c.firstChild.style.transform = `translateY(${-+ch * 1.15}em)`; else c.textContent = ch; });
+}
+/* смена стадии: строки уезжают под маску, новые выезжают снизу */
+function showScene(idx, prev) {
+  if (reduce || prev < 0) return;
+  const dir = idx > prev ? 1 : -1, o = scenes[prev], n = scenes[idx];
+  gsap.to(o.querySelectorAll('.mask>span'), { yPercent: -110 * dir, duration: .55, ease: 'power3.in', overwrite: true });
+  gsap.to(o.querySelectorAll('.no,p'), { opacity: 0, y: -14 * dir, duration: .4, ease: 'power2.in', overwrite: true });
+  gsap.fromTo(n.querySelectorAll('.mask>span'), { yPercent: 110 * dir }, { yPercent: 0, duration: 1.1, ease: 'expo.out', delay: .3, overwrite: true });
+  gsap.fromTo(n.querySelectorAll('.no,p'), { opacity: 0, y: 18 * dir }, { opacity: 1, y: 0, duration: .9, ease: 'power3.out', delay: .5, stagger: .08, overwrite: true });
+}
 function ui(p) {
   const s = sample(p), idx = sceneAt(p);
-  $('vT').textContent = (s.T > .5 ? '+' : s.T < -.5 ? '−' : '') + Math.abs(Math.round(s.T));
-  curP = s.P; $('vP').textContent = fmtP(s.P);
-  $('vM').textContent = Math.round(s.M);
+  roll($('vT'), (s.T > .5 ? '+' : s.T < -.5 ? '−' : '') + Math.abs(Math.round(s.T)));
+  curP = s.P; roll($('vP'), String(fmtP(s.P)));
+  roll($('vM'), String(Math.round(s.M)));
+  /* свет: плавно между соседними стадиями */
+  { let k = 0; while (k < STOPS.length - 2 && p > STOPS[k + 1]) k++;
+    const t = clamp((p - STOPS[k]) / (STOPS[k + 1] - STOPS[k])), A = LIGHT[k], B = LIGHT[k + 1];
+    stageLight.style.setProperty('--light', `rgba(${A.slice(0, 3).map((v, n) => Math.round(lerp(v, B[n], t))).join(',')},${lerp(A[3], B[3], t).toFixed(3)})`); }
+  rail.forEach((r, i) => r.style.setProperty('--f', i === 0 ? clamp(p / STOPS[0]) : clamp((p - STOPS[i - 1]) / (STOPS[i] - STOPS[i - 1]))));
   $('gT').classList.toggle('hot', idx === 1 || idx === 3); $('gP').classList.toggle('hot', idx === 2);
   $('gM').classList.toggle('hot', idx >= 2);
-  $('rail').style.setProperty('--p', railFill(p));
   drawTrail(p);
-  if (idx !== active) { active = idx; scenes.forEach((e, i) => e.classList.toggle('on', i === idx)); rail.forEach((e, i) => { e.classList.toggle('on', i <= idx); e.classList.toggle('cur', i === idx); }); }
+  if (idx !== active) { showScene(idx, active); active = idx; scenes.forEach((e, i) => e.classList.toggle('on', i === idx)); rail.forEach((e, i) => { e.classList.toggle('on', i <= idx); e.classList.toggle('cur', i === idx); }); }
 }
 
 let target = 0, cur = 0, shown = -1;
@@ -186,12 +223,15 @@ if (STEP) {
     anim = gsap.to(st, { p: STOPS[i], duration: 1.35, ease: 'power2.inOut', onUpdate: () => { target = cur = st.p; }, onComplete: () => { anim = null; } });
   };
   const go = i => {
+    hint.classList.remove('on');
     if (i < 0) return leave(-1);
     if (i >= STOPS.length) return leave(1);
     play(i);
   };
+  const hint = $('hint'); let hinted = false;
   const enter = i => {
     if (on) return; on = true; lenis.stop();
+    if (!hinted) { hinted = true; setTimeout(() => { if (on && step === 0) hint.classList.add('on'); }, 1600); }
     lenis.scrollTo(top(), { duration: .7, easing: t => 1 - Math.pow(1 - t, 3), force: true, lock: true });
     play(i);
   };

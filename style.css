@@ -73,15 +73,16 @@ a:focus-visible{outline:2px solid var(--berry);outline-offset:4px}
 .steps .process{height:100svh}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 #seq{position:absolute;inset:0;width:100%;height:100%}
+.stage-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 50% 58%,var(--light,transparent),transparent 75%)}
 .stage-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--bg-rgb),.7) 0%,rgba(var(--bg-rgb),0) 30%,rgba(var(--bg-rgb),0) 70%,rgba(var(--bg-rgb),.35) 100%)}
 .copy{position:absolute;left:var(--pad);top:clamp(88px,14vh,120px);width:min(36vw,580px);height:0}
-.scene{position:absolute;inset:0 0 auto 0;display:flex;flex-direction:column;gap:clamp(8px,1.8vh,16px);opacity:0;transform:translateY(20px);transition:opacity .15s,transform .2s;pointer-events:none}
-.scene.on{opacity:1;transform:none;transition:opacity .4s .12s,transform .7s .12s var(--ease)}
+.scene{position:absolute;inset:0 0 auto 0;display:flex;flex-direction:column;gap:clamp(8px,1.8vh,16px);pointer-events:none}
+html:not(.js-scenes) .scene:not(.on){opacity:0}
 .scene .no{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.2em;line-height:1;color:var(--berry)}
 .scene .no::before{content:"";width:34px;height:1px;background:var(--berry)}
 .scene .no::after{content:"/ 05";color:var(--dim);font-weight:400}
 .scene h3{font-size:clamp(38px,min(5vw,10svh),96px)}
-@media (min-width:901px){.scene h3{white-space:nowrap}}
+@media (min-width:901px){.scene h3{white-space:nowrap}.scene h3 .mask{width:max-content}}
 .scene p{max-width:38ch;color:var(--ink);opacity:.75;font-size:clamp(15px,1.15vw,17px)}
 .hud{position:absolute;bottom:clamp(96px,17vh,150px);right:var(--pad);width:min(260px,20vw);padding:0 0 0 22px;border-left:1px solid var(--line)}
 .g{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:clamp(6px,1.3vh,11px) 0;border-bottom:1px solid var(--line)}
@@ -94,10 +95,24 @@ a:focus-visible{outline:2px solid var(--berry);outline-offset:4px}
 .phase text{font-family:var(--mono);font-size:8px;fill:var(--mute);letter-spacing:.08em}
 @media (max-height:620px) and (min-width:901px){.phase{display:none}}
 .rail{position:absolute;left:var(--pad);right:var(--pad);bottom:34px;display:grid;grid-template-columns:repeat(5,1fr)}
-.rail::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line)}
-.rail::after{content:"";position:absolute;left:0;top:-1px;height:2px;width:calc(var(--p,0)*100%);background:linear-gradient(90deg,#f08aae,var(--berry))}
+.rail{column-gap:clamp(10px,1.4vw,22px)}
+.rail span{position:relative}
+.rail span::before,.rail span::after{content:"";position:absolute;left:0;top:0;height:1px;background:var(--line);right:0}
+.rail span::after{top:-.5px;height:2px;right:auto;width:calc(var(--f,0)*100%);background:var(--berry)}
 .rail span{padding-top:14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);transition:color .4s}
 .rail span.on{color:var(--ink)}
+
+/* подсказка «листайте» */
+.hint{position:absolute;left:50%;bottom:clamp(84px,13vh,110px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;color:var(--mute);opacity:0;pointer-events:none;transition:opacity .6s}
+.hint.on{opacity:1}
+.hint i{position:relative;width:16px;height:24px;border:1px solid currentColor;border-radius:9px}
+.hint i::after{content:"";position:absolute;left:50%;top:5px;width:2px;height:5px;margin-left:-1px;border-radius:2px;background:var(--berry);animation:wheel 1.6s var(--ease) infinite}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(8px);opacity:0}100%{opacity:0}}
+/* табло: цифры прокручиваются */
+.roll{display:inline-flex}
+.roll .d{display:inline-block;height:1.15em;line-height:1.15em;overflow:hidden;vertical-align:bottom}
+.roll .s{display:flex;flex-direction:column;transition:transform .55s var(--ease)}
+.roll .s i{font-style:normal;height:1.15em}
 
 /* ассортимент */
 .range{padding:clamp(110px,15vw,230px) var(--pad) clamp(80px,10vw,150px)}

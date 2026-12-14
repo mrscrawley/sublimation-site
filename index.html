@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;300;400;600&family=Geologica:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="preload" as="image" href="media/hero-float.jpg">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=52">
 </head>
 <body>
 
@@ -48,6 +48,7 @@
 
 <section class="process" id="process">
   <div class="stage" id="stage">
+    <div class="stage-light" id="stageLight"></div>
     <canvas id="seq" aria-label="Поддон с фруктами и ягодами в камере сублимации: вид меняется по стадиям процесса" role="img"></canvas>
     <div class="stage-shade"></div>
 
@@ -64,31 +65,32 @@
     <div class="copy">
       <article class="scene on">
         <span class="no">01</span>
-        <h3>Сырьё</h3>
+        <h3><span class="mask"><span>Сырьё</span></span></h3>
         <p>Ягоды и фрукты готовим к сушке целыми, кусочками или слайсами. Свежие ягоды больше чем на 80&nbsp;% состоят из воды.</p>
       </article>
       <article class="scene">
         <span class="no">02</span>
-        <h3>Вода становится льдом</h3>
+        <h3><span class="mask"><span>Вода становится льдом</span></span></h3>
         <p>Глубокая заморозка. Вода в клетках превращается в лёд, и каждая ягода фиксирует свою форму.</p>
       </article>
       <article class="scene">
         <span class="no">03</span>
-        <h3>Лёд уходит в пар</h3>
+        <h3><span class="mask"><span>Лёд уходит в пар</span></span></h3>
         <p>Вакуум ниже тройной точки воды. Лёд испаряется, минуя жидкую фазу: продукт не варится и не оседает.</p>
       </article>
       <article class="scene">
         <span class="no">04</span>
-        <h3>Последние проценты</h3>
+        <h3><span class="mask"><span>Последние проценты</span></span></h3>
         <p>Полки мягко нагреваются и забирают связанную влагу. В готовом продукте её остаётся не более 5&nbsp;%.</p>
       </article>
       <article class="scene">
         <span class="no">05</span>
-        <h3>Форма, цвет и вкус на месте</h3>
+        <h3><span class="mask"><span>Форма, цвет и вкус на месте</span></span></h3>
         <p>Продукт стал в несколько раз легче и хранится без холода. Дальше - фасовка в том же чистом помещении.</p>
       </article>
     </div>
 
+    <div class="hint mono" id="hint"><i></i>Листайте</div>
     <div class="rail" id="rail"><span class="on">Сырьё</span><span>Заморозка</span><span>Сублимация</span><span>Досушка</span><span>Результат</span></div>
   </div>
 </section>
@@ -208,6 +210,6 @@
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="media/seq.js?v=16"></script>
 <script src="media/crack.js?v=1"></script>
-<script src="app.js?v=44"></script>
+<script src="app.js?v=46"></script>
 </body>
 </html>
