@@ -135,7 +135,59 @@ function ui(p) {
 }
 
 let target = 0, cur = 0, shown = -1;
-ScrollTrigger.create({ trigger: '#process', start: 'top top', end: 'bottom bottom', onUpdate: s => { target = s.progress; } });
+const procST = ScrollTrigger.create({ trigger: '#process', start: 'top top', end: 'bottom bottom', onUpdate: s => { target = s.progress; } });
+
+/* процесс по шагам: один жест трекпада или свайп - одна стадия, между ними ролик доигрывает сам */
+if (lenis) {
+  const STOPS = [.04, .40, .66, .84, .97];
+  const yAt = p => procST.start + p * (procST.end - procST.start);
+  let on = false, step = 0, busy = false, quietT = 0, acc = 0, lastWheel = 0, freeUntil = 0, busyT = 0;
+  const go = i => {
+    if (i < 0 || i >= STOPS.length) { leave(i < 0 ? -1 : 1); return; }
+    step = i; busy = true; clearTimeout(busyT); busyT = setTimeout(() => { busy = false; }, 1500);
+    lenis.scrollTo(yAt(STOPS[i]), { duration: 1.25, easing: t => 1 - Math.pow(1 - t, 3), force: true, lock: true, onComplete: () => { busy = false; } });
+  };
+  const leave = dir => {
+    on = false; busy = false; lenis.start(); freeUntil = performance.now() + 1200;
+    const y = dir > 0 ? procST.end + innerHeight * .35 : procST.start - innerHeight * .55;
+    lenis.scrollTo(y, { duration: 1.1, easing: t => 1 - Math.pow(1 - t, 3), force: true });
+  };
+  const enter = fromBelow => {
+    on = true; lenis.stop(); acc = 0;
+    go(fromBelow ? STOPS.length - 1 : 0);
+  };
+  let lastY = scrollY;
+  lenis.on('scroll', ({ scroll }) => {
+    const down = scroll >= lastY; lastY = scroll;
+    if (on || performance.now() < freeUntil) return;
+    if (scroll > procST.start + 2 && scroll < procST.end - 2) enter(!down);
+  });
+  /* один жест = один шаг: инерцию трекпада гасим, пока колесо не затихнет */
+  addEventListener('wheel', e => {
+    if (!on) return;
+    e.preventDefault();
+    const now = performance.now(), gap = now - lastWheel; lastWheel = now;
+    if (gap > 220) acc = 0;
+    if (busy) return;
+    acc += e.deltaY;
+    if (Math.abs(acc) > 28 && now > quietT) { const d = Math.sign(acc); acc = 0; quietT = now + 900; go(step + d); }
+  }, { passive: false });
+  let ty = null;
+  addEventListener('touchstart', e => { if (on) ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', e => { if (on) e.preventDefault(); }, { passive: false });
+  addEventListener('touchend', e => {
+    if (!on || ty === null || busy) return;
+    const dy = ty - e.changedTouches[0].clientY; ty = null;
+    if (Math.abs(dy) > 40) go(step + Math.sign(dy));
+  });
+  addEventListener('keydown', e => {
+    if (!on || busy) return;
+    const k = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (k) { e.preventDefault(); go(step + k); }
+  });
+  /* стадии внизу кликабельны */
+  rail.forEach((r, i) => { r.style.cursor = 'pointer'; r.addEventListener('click', () => { if (!on) { on = true; lenis.stop(); } go(i); }); });
+}
 gsap.ticker.add(() => {
   cur = reduce ? target : cur + (target - cur) * .14;
   if (Math.abs(cur - shown) > .0004 || dirty) { shown = cur; dirty = false; draw(cur); ui(cur); }
