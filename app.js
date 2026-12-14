@@ -27,7 +27,7 @@ if (!reduce) {
   if (lenis) lenis.stop();
   gsap.timeline({ onComplete: () => { ld.classList.add('gone'); if (lenis) lenis.start(); } })
     .from('.ld-m>span', { yPercent: 110, duration: .9, ease: 'expo.out', stagger: .1 })
-    .from('.ld-logo i', { scale: 0, duration: .6, ease: 'back.out(3)' }, .35)
+    .from('.ld-logo .mark circle', { scale: 0, y: 6, transformOrigin: '50% 50%', duration: .7, ease: 'back.out(2.5)', stagger: .12 }, .2)
     .to('.ld-logo', { opacity: 0, y: -20, duration: .45, ease: 'power2.in' }, 1.15)
     .to(ld, { yPercent: -100, duration: .9, ease: 'expo.inOut' }, 1.2);
   gsap.from('.hero-title .mask>span', { yPercent: 110, duration: 1.5, ease: 'expo.out', stagger: .14, delay: D });
