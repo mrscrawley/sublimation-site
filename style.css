@@ -236,7 +236,8 @@ a:focus-visible{outline:2px solid var(--berry);outline-offset:4px}
 .field.err small{display:block}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
 .pick button{border:0;cursor:pointer;font:400 13px var(--body);padding:6px 12px;border-radius:999px;background:rgba(14,23,35,.06);color:var(--ink);transition:background .25s,color .25s,transform .25s}
-.pick button:hover{background:rgba(14,23,35,.11)}
+.pick button:hover{background:rgba(212,36,94,.16)}
+.pick button[aria-pressed="true"]:hover{background:#bf1f54}
 .pick button[aria-pressed="true"]{background:var(--berry);color:#fff}
 .pick button:focus-visible,.send:focus-visible,.rfq-x:focus-visible{outline:2px solid var(--berry);outline-offset:3px}
 .rfq-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}

@@ -45,7 +45,7 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
   const cur = document.getElementById('cur');
   document.documentElement.classList.add('has-cdot');
   const qx = gsap.quickTo(cur, 'x', { duration: .06, ease: 'none' }), qy = gsap.quickTo(cur, 'y', { duration: .06, ease: 'none' });
-  addEventListener('pointermove', e => { qx(e.clientX); qy(e.clientY); cur.classList.add('on'); cur.classList.toggle('big', !!e.target.closest('a,button,.rail span'));
+  addEventListener('pointermove', e => { qx(e.clientX); qy(e.clientY); cur.classList.add('on'); cur.classList.toggle('big', !!e.target.closest('a,button,.rail span') && !e.target.closest('.pick,.send,.rfq-x'));
     cur.classList.toggle('hide', !!e.target.closest('input,textarea')); });
   document.addEventListener('pointerleave', () => cur.classList.remove('on'));
 }
