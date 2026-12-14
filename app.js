@@ -52,10 +52,15 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
 
 /* принцип: слова проявляются по прокрутке */
 const st = document.getElementById('statement');
-st.innerHTML = st.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
-const words = [...st.querySelectorAll('.w')];
-if (reduce) words.forEach(w => w.classList.add('on'));
-else ScrollTrigger.create({ trigger: st, start: 'top 82%', end: 'bottom 45%', onUpdate: s => { const n = Math.round(s.progress * words.length); words.forEach((w, i) => w.classList.toggle('on', i < n)); } });
+const ST_RU = st.textContent.trim();
+let words = [], stProg = 0;
+function buildStatement(txt) {
+  st.innerHTML = txt.split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
+  words = [...st.querySelectorAll('.w')];
+  const n = reduce ? words.length : Math.round(stProg * words.length); words.forEach((w, i) => w.classList.toggle('on', i < n));
+}
+buildStatement(ST_RU);
+if (!reduce) ScrollTrigger.create({ trigger: st, start: 'top 82%', end: 'bottom 45%', onUpdate: s => { stProg = s.progress; const n = Math.round(s.progress * words.length); words.forEach((w, i) => w.classList.toggle('on', i < n)); } });
 
 /* заголовки-маски */
 document.querySelectorAll('.reveal').forEach(h => {
@@ -167,7 +172,7 @@ function railFill(p) {
 }
 /* давление «дышит» в последнем знаке, как живой датчик */
 let curP = 1013;
-const fmtP = P => P >= 10 ? Math.round(P) : P.toFixed(P < 1 ? 2 : 1).replace('.', ',');
+const fmtP = P => P >= 10 ? Math.round(P) : P.toFixed(P < 1 ? 2 : 1).replace('.', document.documentElement.lang === 'en' ? '.' : ',');
 if (!reduce) setInterval(() => { if (curP < 10) roll($('vP'), '' + fmtP(Math.max(.01, curP + (Math.random() - .5) * (curP < 1 ? .03 : .3)))); }, 650);
 const stageLight = $('stageLight');
 /* «микроскоп»: соты клеток; слои воды, льда, пара и влаги включаются по стадиям */
@@ -493,5 +498,51 @@ if (!reduce) {
     gsap.to(form, { opacity: 0, scale: .96, duration: .35, ease: 'power2.in', onComplete: () => { form.hidden = true; done.hidden = false; if (!reduce) gsap.fromTo(done, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .8, ease: 'expo.out' }); } });
   });
   form.querySelectorAll('input').forEach(el => el.addEventListener('input', () => el.closest('.field').classList.remove('err')));
+})();
+
+/* ───── RU / EN ───── */
+(() => {
+  const EN = window.EN || {}, ru = new WeakMap(), ATTR = ['aria-label', 'placeholder', 'alt'];
+  let lang = localStorage.getItem('lang') === 'en' ? 'en' : 'ru', busy = false;
+  const tr = s => {
+    const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2].replace(/\u00a0/g, ' ');
+    let t = EN[core];
+    if (t == null && /\d\s?мм$/.test(core)) t = core.replace('мм', 'mm');
+    if (t == null && /, сублимированная$/.test(core)) { const f = EN[core.replace(/, сублимированная$/, '')]; if (f) t = 'Freeze-dried ' + f.toLowerCase(); }
+    return t == null ? s : m[1] + t.replace(/ (%|kg|°C|mm)/g, '\u00a0$1') + m[3];
+  };
+  const skip = n => n.parentElement && n.parentElement.closest('script,style,#statement');
+  function apply(root) {
+    busy = true;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      if (skip(n) || !/\S/.test(n.textContent)) continue;
+      if (lang === 'en') { if (!ru.has(n) || tr(ru.get(n)) !== n.textContent && n.textContent !== ru.get(n)) ru.set(n, n.textContent); const t = tr(ru.get(n)); if (n.textContent !== t) n.textContent = t; }
+      else if (ru.has(n) && n.textContent !== ru.get(n)) n.textContent = ru.get(n);
+    }
+    (root.querySelectorAll ? root : document).querySelectorAll('[aria-label],[placeholder],[alt]').forEach(e => ATTR.forEach(a => {
+      if (!e.hasAttribute(a)) return; const k = 'ru' + a.replace(/-./g, x => x[1].toUpperCase()).replace(/^./, c => c.toUpperCase());
+      if (!(k in e.dataset)) e.dataset[k] = e.getAttribute(a);
+      e.setAttribute(a, lang === 'en' ? tr(e.dataset[k]) : e.dataset[k]);
+    }));
+    busy = false;
+  }
+  const TITLE_RU = document.title;
+  function set(l) {
+    lang = l; localStorage.setItem('lang', l);
+    document.documentElement.lang = l;
+    document.title = l === 'en' ? tr(TITLE_RU) : TITLE_RU;
+    buildStatement(l === 'en' ? tr(ST_RU) : ST_RU);
+    apply(document.body);
+    btn.textContent = l === 'en' ? 'RU' : 'EN';
+    btn.setAttribute('aria-label', l === 'en' ? 'Русская версия' : 'English version');
+    railEnds = null; dirty = true; ScrollTrigger.refresh();
+  }
+  /* текст, который скрипты меняют позже (витрина, «микроскоп», заявка), переводится на лету */
+  new MutationObserver(ms => { if (busy || lang !== 'en') return; ms.forEach(m => { if (m.type === 'characterData') apply(m.target.parentElement || document.body); else m.addedNodes.forEach(n => apply(n.nodeType === 3 ? n.parentElement : n)); }); })
+    .observe(document.body, { subtree: true, childList: true, characterData: true });
+  const btn = document.getElementById('langBtn');
+  btn.addEventListener('click', () => set(lang === 'en' ? 'ru' : 'en'));
+  if (lang === 'en') set('en');
 })();
 })();
