@@ -111,7 +111,7 @@ el('path', { d: `M${X(0)} ${Y(6.11)}V${Y(2000)}`, fill: 'none', stroke: 'rgba(14
 el('circle', { cx: X(0), cy: Y(6.11), r: 2.4, fill: '#0e1723' });
 el('text', { x: X(0) + 6, y: Y(6.11) + 11 }, 'ТРОЙНАЯ ТОЧКА');
 el('text', { x: X(-46), y: Y(120) }, 'ЛЁД'); el('text', { x: X(24), y: Y(500) }, 'ВОДА'); el('text', { x: X(-16), y: Y(.09) }, 'ПАР');
-el('text', { x: 30, y: 170 }, '−60 °C'); el('text', { x: 224, y: 170 }, '+60 °C');
+el('text', { x: 30, y: 170 }, '−60 °C'); el('text', { x: 224, y: 170 }, '+60 °C');
 const trail = el('path', { d: '', fill: 'none', stroke: '#d4245e', 'stroke-width': 1.6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
 const dot = el('circle', { r: 4, fill: '#d4245e', stroke: '#ffffff', 'stroke-width': 1.5 });
 function drawTrail(p) {
@@ -145,17 +145,17 @@ window.__setP = v => { target = cur = v; dirty = true; };
 /* ассортимент — по прайсу от 13.03.2026 */
 const RANGE = [
   ['raspberry', 'Малина', ['целая', 'кусочки', 'порошок'], '#f4c3d1'],
-  ['strawberry', 'Клубника', ['целая', '1-5 мм', '5-10 мм', 'слайсы', 'порошок'], '#f7c6c0'],
-  ['blackberry', 'Ежевика', ['целая', '1-5 мм'], '#dccbe6'],
-  ['cherry', 'Вишня', ['целая', '1-5 мм'], '#efc0c7'],
+  ['strawberry', 'Клубника', ['целая', '1-5 мм', '5-10 мм', 'слайсы', 'порошок'], '#f7c6c0'],
+  ['blackberry', 'Ежевика', ['целая', '1-5 мм'], '#dccbe6'],
+  ['cherry', 'Вишня', ['целая', '1-5 мм'], '#efc0c7'],
   ['blueberry', 'Черника', ['целая', 'порошок'], '#cfd6f0'],
   ['blackcurrant', 'Чёрная смородина', ['целая', 'порошок'], '#d9c9e3'],
   ['redcurrant', 'Красная смородина', ['целая'], '#f6c2c6'],
   ['seabuckthorn', 'Облепиха', ['целая'], '#fbd8b6'],
   ['lingonberry', 'Брусника', ['целая'], '#f2c1c9'],
   ['cranberry', 'Клюква', ['целая'], '#f3bfc3'],
-  ['apple', 'Яблоко', ['кубик', '3-6 мм', 'порошок'], '#efe7cb'],
-  ['banana', 'Банан', ['1-5 мм', 'слайсы', 'порошок'], '#f6ebbf']
+  ['apple', 'Яблоко', ['кубик', '3-6 мм', 'порошок'], '#efe7cb'],
+  ['banana', 'Банан', ['1-5 мм', 'слайсы', 'порошок'], '#f6ebbf']
 ];
 /* предзагрузка вырезок */
 RANGE.forEach(([k]) => { const i = new Image(); i.src = `media/float/${k}.png`; });
