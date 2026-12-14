@@ -105,7 +105,7 @@ const sub = [[-48, .05], [-40, .128], [-30, .38], [-20, 1.03], [-10, 2.6], [0, 6
 const path = a => a.map((q, i) => (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('');
 const el = (n, at, txt) => { const e = document.createElementNS(NS, n); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; pd.appendChild(e); return e; };
 el('path', { d: 'M30 8V156H254', fill: 'none', stroke: 'rgba(14,23,35,.2)' });
-el('path', { d: path(sub), fill: 'none', stroke: '#2a6fae', 'stroke-width': 1.2 });
+el('path', { d: path(sub), fill: 'none', stroke: 'rgba(14,23,35,.45)', 'stroke-width': 1.2 });
 el('path', { d: path(vap), fill: 'none', stroke: 'rgba(14,23,35,.45)', 'stroke-width': 1.2 });
 el('path', { d: `M${X(0)} ${Y(6.11)}V${Y(2000)}`, fill: 'none', stroke: 'rgba(14,23,35,.45)', 'stroke-width': 1.2 });
 el('circle', { cx: X(0), cy: Y(6.11), r: 2.4, fill: '#0e1723' });
