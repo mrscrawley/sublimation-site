@@ -245,72 +245,37 @@ function ui(p) {
 }
 
 let target = 0, cur = 0, shown = -1;
-const STEP = !!lenis;
-document.documentElement.classList.toggle('steps', STEP);
-if (!STEP) ScrollTrigger.create({ trigger: '#process', start: 'top top', end: 'bottom bottom', onUpdate: s => { target = s.progress; } });
-
-/* процесс как слайды: секция в один экран, страница стоит; один жест - одна стадия, ролик доигрывает сам */
-if (STEP) {
-  const sec = document.getElementById('process'), st = { p: 0 };
-  const top = () => sec.getBoundingClientRect().top + scrollY;
-  let on = false, step = -1, anim = null, armed = true, lastWheel = 0, navJump = false;
-  const play = i => {
-    step = i; anim && anim.kill();
-    anim = gsap.to(st, { p: STOPS[i], duration: 1.35, ease: 'power2.inOut', onUpdate: () => { target = cur = st.p; }, onComplete: () => { anim = null; } });
+/* процесс: обычная прокрутка (страница никогда не блокируется), секция закреплена;
+   когда прокрутка остановилась, мягко доводим до ближайшей стадии */
+{
+  const sec = document.getElementById('process'), hint = $('hint');
+  const procST = ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: s => { target = s.progress; if (s.progress > .02) hint.classList.remove('on'); },
+    onEnter: () => setTimeout(() => { if (procST.progress < .03) hint.classList.add('on'); }, 1200) });
+  const yAt = p => procST.start + (procST.end - procST.start) * p;
+  const toStop = (i, d) => lenis ? lenis.scrollTo(yAt(STOPS[i]), { duration: d, easing: t => 1 - Math.pow(1 - t, 3), force: true }) : scrollTo({ top: yAt(STOPS[i]), behavior: 'smooth' });
+  let idle = null, snapping = false, fromP = null;
+  /* доводка по направлению жеста: чуть сдвинули вниз - едем к следующей стадии, вверх - к предыдущей */
+  const snap = () => {
+    const p = procST.progress, f = fromP; fromP = null;
+    if (snapping || reduce || p <= 0 || p >= 1) return;
+    if ((p < STOPS[0] && (f == null || f >= p)) || (p > STOPS[STOPS.length - 1] && (f == null || f <= p))) return; // у краёв даём выйти
+    const d = f == null ? 0 : p - f;
+    let k;
+    if (Math.abs(d) < .004) { k = 0; STOPS.forEach((v, i) => { if (Math.abs(v - p) < Math.abs(STOPS[k] - p)) k = i; }); }
+    else if (d > 0) { k = STOPS.findIndex(v => v > f + .004); if (k < 0) return; const nx = STOPS.findIndex(v => v >= p); if (nx > k && p - STOPS[nx - 1] < (STOPS[nx] - p) * .5) k = nx - 1; else if (nx > k) k = nx; }
+    else { k = -1; STOPS.forEach((v, i) => { if (v < f - .004) k = i; }); if (k < 0) return; let pv = -1; STOPS.forEach((v, i) => { if (v <= p) pv = i; }); if (pv >= 0 && pv < k) k = (STOPS[pv + 1] - p < (p - STOPS[pv]) * .5) ? pv + 1 : pv; }
+    if (Math.abs(yAt(STOPS[k]) - scrollY) < 3) return;
+    snapping = true; toStop(k, .85); setTimeout(() => { snapping = false; }, 900);
   };
-  const go = i => {
-    hint.classList.remove('on');
-    if (i < 0) return leave(-1);
-    if (i >= STOPS.length) return leave(1);
-    play(i);
-  };
-  const hint = $('hint'); let hinted = false;
-  const enter = i => {
-    if (on) return; on = true; lenis.stop();
-    if (!hinted) { hinted = true; setTimeout(() => { if (on && step === 0) hint.classList.add('on'); }, 1600); }
-    lenis.scrollTo(top(), { duration: .7, easing: t => 1 - Math.pow(1 - t, 3), force: true, lock: true });
-    play(i);
-  };
-  const leave = dir => {
-    on = false; lenis.start();
-    lenis.scrollTo(dir > 0 ? top() + innerHeight : top() - innerHeight * .6, { duration: 1.1, easing: t => 1 - Math.pow(1 - t, 3), force: true });
-  };
-  /* «магнит»: подъехали к секции - она встаёт на весь экран */
-  ScrollTrigger.create({ trigger: sec, start: 'top 45%', end: 'bottom 55%',
-    onEnter: () => { if (!navJump) enter(0); },
-    onEnterBack: () => { if (!navJump) enter(STOPS.length - 1); } });
-  /* меню: переход к «Процессу» сразу включает слайды, переходы через него не цепляются */
-  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => {
-    navJump = true; on = false; anim && anim.kill(); lenis.start();
-    const isProc = a.getAttribute('href') === '#process';
-    setTimeout(() => { navJump = false; if (isProc) { on = false; enter(0); } }, 1700);
-  }, true));
-  /* один жест = один шаг: новый жест - только после паузы в колесе, хвост инерции игнорируется */
-  addEventListener('wheel', e => {
-    if (!on) return;
-    e.preventDefault();
-    const now = performance.now();
-    if (now - lastWheel > 200) armed = true;
-    lastWheel = now;
-    if (!armed || Math.abs(e.deltaY) < 4) return;
-    armed = false;
-    if (anim && anim.progress() < .55) return;
-    go(step + Math.sign(e.deltaY));
-  }, { passive: false });
-  let ty = null;
-  addEventListener('touchstart', e => { if (on) ty = e.touches[0].clientY; }, { passive: true });
-  addEventListener('touchmove', e => { if (on) e.preventDefault(); }, { passive: false });
-  addEventListener('touchend', e => {
-    if (!on || ty === null) return;
-    const dy = ty - e.changedTouches[0].clientY; ty = null;
-    if (Math.abs(dy) > 40 && !(anim && anim.progress() < .55)) go(step + Math.sign(dy));
-  });
-  addEventListener('keydown', e => {
-    if (!on) return;
-    const k = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
-    if (k) { e.preventDefault(); go(step + k); }
-  });
-  rail.forEach((r, i) => { r.style.cursor = 'pointer'; r.addEventListener('click', () => { if (!on) enter(i); else play(i); }); });
+  /* жест закончился (нет колеса/касания 140 мс) - сразу доводим, не ждём, пока затухнет инерция */
+  let lastIn = 0, touching = false;
+  const arm = () => { clearTimeout(idle); idle = setTimeout(() => { if (!touching) snap(); }, 140); };
+  addEventListener('wheel', () => { if (fromP == null) fromP = procST.progress; lastIn = performance.now(); if (!snapping) arm(); }, { passive: true });
+  addEventListener('touchstart', () => { touching = true; fromP = procST.progress; clearTimeout(idle); }, { passive: true });
+  addEventListener('touchend', () => { touching = false; arm(); }, { passive: true });
+  addEventListener('keyup', arm);
+  if (!lenis) addEventListener('scroll', () => { if (!snapping) arm(); }, { passive: true });
+  rail.forEach((r, i) => { r.style.cursor = 'pointer'; r.addEventListener('click', () => toStop(i, 1.2)); });
 }
 gsap.ticker.add(() => {
   cur = reduce ? target : cur + (target - cur) * .14;

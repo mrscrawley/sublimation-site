@@ -73,8 +73,7 @@ a:focus-visible{outline:1px solid rgba(212,36,94,.5);outline-offset:6px;border-r
 .statement .w.on{opacity:1}
 
 /* процесс: края сцены растворяются в общем фоне */
-.process{height:640vh}
-.steps .process{height:100svh}
+.process{height:560vh}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 #seq{position:absolute;inset:0;width:100%;height:100%}
 .stage-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 50% 58%,var(--light,transparent),transparent 75%)}
