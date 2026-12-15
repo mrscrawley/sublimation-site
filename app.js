@@ -441,12 +441,8 @@ if (!reduce) {
   li.forEach((l, i) => l.addEventListener('mouseenter', () => { li.forEach((x, k) => x.classList.toggle('on', k === i)); im.forEach((x, k) => x.classList.toggle('on', k === i)); }));
 }
 
-/* структура: настоящий ролик разлома малины, разобранный на кадры.
-   ?klubnika в адресе показывает прежний вариант с клубникой - для сравнения */
-const BR = /[?&]klubnika/.test(location.search)
-  ? { src: i => `media/crackx/c${String(i + 1).padStart(4, '0')}.webp`, n: 121, first: 'media/crackm/c0001.webp', anim: 'media/crack-anim.webp', hold: .25 }
-  : { src: i => `media/crackf/c${String(i + 1).padStart(4, '0')}.webp?v=1`, n: (window.BRK || {}).n || 0, first: 'media/crackf/first.webp?v=1', anim: 'media/crackf/anim.webp?v=1', hold: .12 };
-if (BR.n !== 121) document.getElementById('brk').parentElement.classList.add('mal');
+/* структура: настоящий ролик разлома малины, разобранный на кадры */
+const BR = { src: i => `media/crackf/c${String(i + 1).padStart(4, '0')}.webp?v=1`, n: (window.BRK || {}).n || 0, first: 'media/crackf/first.webp?v=1', anim: 'media/crackf/anim.webp?v=1', hold: .12 };
 if (reduce) { const im = new Image(); im.alt = ''; im.src = BR.src(BR.n - 1); document.getElementById('brk').replaceWith(im); }
 if (!reduce) {
   {
