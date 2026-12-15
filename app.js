@@ -441,38 +441,27 @@ if (!reduce) {
   li.forEach((l, i) => l.addEventListener('mouseenter', () => { li.forEach((x, k) => x.classList.toggle('on', k === i)); im.forEach((x, k) => x.classList.toggle('on', k === i)); }));
 }
 
-/* структура: малина из пяти слоёв. Двигаются только слои, этим занят видеочип: ни кадров, ни холста.
+/* структура: настоящий ролик разлома малины, разобранный на кадры.
    ?klubnika в адресе показывает прежний вариант с клубникой - для сравнения */
-const OLDCRACK = /[?&]klubnika/.test(location.search);
-if (!OLDCRACK) {
-  const bc = document.getElementById('brk'), box = bc.parentElement; bc.remove();
-  const L = {}; ['up', 'lo', 'crumbs', 'wup', 'wlo'].forEach(n => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = `media/crackr/${n}.webp?v=1`; im.className = 'ck'; box.appendChild(im); L[n] = im; });
-  const tl = gsap.timeline({ paused: true });
-  /* трещина раскрывается поперёк ягоды, прежняя поверхность едет вместе со своей половинкой и тает у скола */
-  tl.to([L.wup, L.wlo], { opacity: 0, duration: .34, ease: 'power1.inOut' }, 0)
-    .fromTo([L.up, L.wup], { xPercent: 0, yPercent: 0, rotation: 0 }, { xPercent: -1.4, yPercent: -4.4, rotation: -3.2, duration: 1, ease: 'power2.out' }, 0)
-    .fromTo([L.lo, L.wlo], { xPercent: 0, yPercent: 0, rotation: 0 }, { xPercent: 1.4, yPercent: 4.4, rotation: 3.2, duration: 1, ease: 'power2.out' }, 0)
-    .fromTo(L.crumbs, { opacity: 0, scale: .9 }, { opacity: 1, duration: .25, ease: 'none' }, .08)
-    .to(L.crumbs, { scale: 1.12, yPercent: 2.5, rotation: 5, duration: .92, ease: 'power1.out' }, .08);
-  if (reduce) tl.progress(1);
-  else if (LITE) ScrollTrigger.create({ trigger: '.st-media', start: 'center 62%', once: true, onEnter: () => gsap.to(tl, { progress: 1, duration: 1.7, ease: 'power1.inOut' }) });
-  else ScrollTrigger.create({ trigger: '.st-media', start: 'center 72%', end: 'center 30%', scrub: .5, animation: tl });
-}
+const BR = /[?&]klubnika/.test(location.search)
+  ? { src: i => `media/crackx/c${String(i + 1).padStart(4, '0')}.webp`, n: 121, first: 'media/crackm/c0001.webp', anim: 'media/crack-anim.webp', hold: .25 }
+  : { src: i => `media/crackf/c${String(i + 1).padStart(4, '0')}.webp?v=1`, n: (window.BRK || {}).n || 0, first: 'media/crackf/first.webp?v=1', anim: 'media/crackf/anim.webp?v=1', hold: .12 };
+if (BR.n !== 121) document.getElementById('brk').parentElement.classList.add('mal');
+if (reduce) { const im = new Image(); im.alt = ''; im.src = BR.src(BR.n - 1); document.getElementById('brk').replaceWith(im); }
 if (!reduce) {
-  if (OLDCRACK) {
+  {
   /* разлом по прокрутке: настоящий ролик в замедлении, кадры листаются скроллом */
-  const B = window.BRK || { n: 0 }, bc = document.getElementById('brk'), bx = bc.getContext('2d'), bf = [];
-  const bsrc = i => `media/crackx/c${String(i + 1).padStart(4, '0')}.webp`;
-  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; const im = new Image(); im.decoding = 'async'; im.src = bsrc(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown < 0) bDraw(bLast); }; };
+  const B = BR, bc = document.getElementById('brk'), bx = bc.getContext('2d'), bf = [];
+  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; const im = new Image(); im.decoding = 'async'; im.src = B.src(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown < 0) bDraw(bLast); }; };
   const bAll = () => [6, 3, 1].forEach((st, k) => setTimeout(() => { for (let i = 0; i < B.n; i += st) bload(i); }, 300 + k * 400));
   if (LITE) {
     /* телефон: ягода ломается один раз сама, когда доехала до середины экрана */
-    const im = new Image(); im.alt = ''; im.src = 'media/crackm/c0001.webp'; bc.after(im); bc.hidden = true;
+    const im = new Image(); im.alt = ''; im.src = B.first; bc.after(im); bc.hidden = true;
     let url = null, seen = false;
     const play = () => { if (url && seen) { im.src = url; url = null; } };
-    whenNear(im, '150% 0px', () => fetch('media/crack-anim.webp').then(r => r.blob()).then(b => { url = URL.createObjectURL(b); play(); }).catch(() => {}));
+    whenNear(im, '150% 0px', () => fetch(B.anim).then(r => r.blob()).then(b => { url = URL.createObjectURL(b); play(); }).catch(() => {}));
     whenNear(im, '-35% 0px', () => { seen = true; play(); });
-  } else bAll();
+  } else whenNear(bc, '300% 0px', bAll); /* кадры берём на подходе, чтобы не мешать первому экрану и процессу */
   let bShown = -1, bLast = 0;
   function bDraw(i) {
     bLast = i; let im = bf[i];
@@ -483,8 +472,8 @@ if (!reduce) {
     bx.clearRect(0, 0, W, H); bx.drawImage(im.bmp || im, 0, 0, W, H); bShown = i;
   }
   if (!LITE) ScrollTrigger.create({ trigger: '.st-media', start: 'center 90%', end: 'center 30%', scrub: .5, onUpdate: s => {
-    /* первые 25% — ягода целая, дальше хрупкий скол и половинки расходятся в темпе прокрутки */
-    const p = Math.max(0, (s.progress - .25) / .75), i = Math.min(B.n - 1, Math.round(p * (B.n - 1)));
+    /* сначала ягода целая, дальше она крошится и половинки расходятся в темпе прокрутки */
+    const p = Math.max(0, (s.progress - B.hold) / (1 - B.hold)), i = Math.min(B.n - 1, Math.round(p * (B.n - 1)));
     if (i !== bShown) bDraw(i);
   } });
   if (!LITE) addEventListener('resize', () => { bShown = -1; bDraw(bLast); });
