@@ -121,8 +121,8 @@ function showStill(i) {
 function frameAt(p) {
   if (p < .12) return 0;
   if (p < .42) return Math.round((p - .12) / .30 * (SEQ.n1 - 1));
-  if (p < .50) return SEQ.n1 - 1;
-  if (p < .85) return SEQ.n1 + Math.round((p - .50) / .35 * (SEQ.n2 - 1));
+  if (p < .435) return SEQ.n1 - 1;
+  if (p < .85) return SEQ.n1 + Math.round((p - .435) / .415 * (SEQ.n2 - 1));
   return TOTAL - 1;
 }
 function draw(p) {
