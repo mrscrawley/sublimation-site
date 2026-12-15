@@ -380,7 +380,13 @@ showcase.addEventListener('wheel', e => {
   if (now < wLock) { wLock = now + 220; return; }
   wAcc += e.deltaX; if (Math.abs(wAcc) > 30) { userTook = true; step(wAcc > 0 ? 1 : -1); wAcc = 0; wLock = now + 420; }
 }, { passive: false });
-showcase.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { step(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); } });
+/* стрелки ← → листают, когда витрина на экране (не мешают полям формы) */
+addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+  const r = showcase.getBoundingClientRect(); if (r.bottom < innerHeight * .3 || r.top > innerHeight * .7) return;
+  userTook = true; step(e.key === 'ArrowRight' ? 1 : -1); e.preventDefault();
+});
 show(0); place(false);
 document.fonts && document.fonts.ready.then(() => place(false));
 addEventListener('resize', () => place(false));
