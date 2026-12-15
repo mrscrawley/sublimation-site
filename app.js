@@ -5,29 +5,25 @@ gsap.registerPlugin(ScrollTrigger);
 /* телефон/планшет: лёгкий набор кадров, без тяжёлых эффектов (класс lite в стилях) */
 const LITE = matchMedia('(max-width:900px),(hover:none) and (pointer:coarse)').matches;
 document.documentElement.classList.toggle('lite', LITE);
-/* кадр распаковываем заранее в ImageBitmap, чтобы не делать этого во время прокрутки */
-function liteFrame(url, done) {
-  const o = { ok: false };
-  fetch(url).then(r => r.blob()).then(b => createImageBitmap(b)).then(b => { o.bmp = b; o.naturalWidth = b.width; o.naturalHeight = b.height; o.ok = true; done(); }).catch(() => {});
-  return o;
-}
 const whenNear = (el, margin, fn) => { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: margin }); io.observe(el); };
 
 /* плавная прокрутка */
 let lenis = null;
-if (!reduce && window.Lenis) {
+if (!reduce && !LITE && window.Lenis) {
   lenis = new Lenis({ lerp: 0.09 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
-  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-    const el = document.querySelector(a.getAttribute('href')); if (!el) return;
-    e.preventDefault(); if (e.detail) a.blur(); // после клика мышью рамка фокуса на пункте не нужна
-    /* встаём заголовком секции сразу под шапку, а не на её верхний отступ; «Процесс» закреплён - его ставим целиком */
-    const h = el.id === 'process' || el.id === 'top' ? null : el.querySelector('h2'), nav = document.querySelector('.nav');
-    lenis.scrollTo(h || el, { duration: 1.6, offset: h ? -((nav ? nav.offsetHeight : 0) + 12) : 0 });
-  }));
 }
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const el = document.querySelector(a.getAttribute('href')); if (!el) return;
+  e.preventDefault(); if (e.detail) a.blur(); // после клика мышью рамка фокуса на пункте не нужна
+  /* встаём заголовком секции сразу под шапку, а не на её верхний отступ; «Процесс» закреплён - его ставим целиком */
+  const h = el.id === 'process' || el.id === 'top' ? null : el.querySelector('h2'), nav = document.querySelector('.nav');
+  const off = h ? -((nav ? nav.offsetHeight : 0) + 12) : 0;
+  if (lenis) lenis.scrollTo(h || el, { duration: 1.6, offset: off });
+  else scrollTo({ top: (h || el).getBoundingClientRect().top + scrollY + off, behavior: reduce ? 'auto' : 'smooth' });
+}));
 
 /* шапка */
 const nav = document.getElementById('nav');
@@ -48,7 +44,7 @@ if (!reduce) {
   gsap.from('.hero-media', { scale: 1.18, duration: 2.6, ease: 'power3.out', delay: D - .4 });
   /* видео стоит за страницей; «Принцип» наезжает на него, а оно тает целиком, без края */
   gsap.to('.hero-media', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'center 55%', scrub: true } });
-  gsap.to('.hero-title', { yPercent: -18, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  if (!LITE) gsap.to('.hero-title', { yPercent: -18, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 }
 
 if (reduce) document.getElementById('loader').classList.add('gone');
@@ -82,18 +78,18 @@ document.querySelectorAll('.reveal').forEach(h => {
 });
 
 /* ───── процесс ───── */
-const SEQ = LITE ? { n1: 41, n2: 41 } : window.SEQ || { n1: 0, n2: 0 }, SEQDIR = LITE ? 'media/seqm/' : 'media/seqx/';
+const SEQ = window.SEQ || { n1: 0, n2: 0 }, SEQDIR = 'media/seqx/';
 const TOTAL = SEQ.n1 + SEQ.n2;
 const cv = document.getElementById('seq'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 const frames = new Array(TOTAL);
 const src = i => i < SEQ.n1 ? `${SEQDIR}a${String(i + 1).padStart(4, '0')}.webp?v=3` : `${SEQDIR}b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp?v=3`;
-function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return; if (LITE) { frames[i] = liteFrame(src(i), () => { dirty = true; }); return; } const im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i === lastDrawn || lastDrawn < 0) dirty = true; }; }
+function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return; const im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i === lastDrawn || lastDrawn < 0) dirty = true; }; }
 /* сначала редкая сетка кадров, потом все подряд */
-[8, 4, 2, 1].forEach((step, k) => setTimeout(() => { for (let i = 0; i < TOTAL; i += step) load(i); }, k * 500));
+if (!LITE) [8, 4, 2, 1].forEach((step, k) => setTimeout(() => { for (let i = 0; i < TOTAL; i += step) load(i); }, k * 500));
 
 let W = 0, H = 0, dirty = true, lastDrawn = -1;
-function size() { const d = Math.min(1.5, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w === W && h === H) return; W = cv.width = w; H = cv.height = h; dirty = true; }
+function size() { if (LITE) return; const d = Math.min(1.5, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w === W && h === H) return; W = cv.width = w; H = cv.height = h; dirty = true; }
 addEventListener('resize', size); size();
 
 let pBox = null;
@@ -102,8 +98,24 @@ function phoneBox() {
   const c = document.querySelector('.copy'), top = c.offsetTop + Math.max(...[...c.querySelectorAll('.scene')].map(s => s.offsetHeight)) + 10;
   return (pBox = { top, bot: document.querySelector('.rail').offsetTop - 14 });
 }
-addEventListener('resize', () => { pBox = null; dirty = true; });
-document.fonts && document.fonts.ready.then(() => { pBox = null; dirty = true; });
+addEventListener('resize', () => { pBox = null; dirty = true; if (LITE) placeStills(); });
+document.fonts && document.fonts.ready.then(() => { pBox = null; dirty = true; if (LITE) placeStills(); });
+/* телефон: по картинке на стадию, новая проявляется поверх прежней. Прозрачностью занимается видеочип,
+   скрипт работает только в момент смены стадии, а не на каждом кадре прокрутки */
+const stills = []; let stillZ = 1, stillBox = null;
+if (LITE) {
+  cv.hidden = true;
+  stillBox = document.createElement('div'); stillBox.className = 'stills'; cv.after(stillBox);
+  for (let i = 1; i <= 5; i++) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = `media/stages/s${i}.webp?v=1`; stillBox.appendChild(im); stills.push(im); }
+  stills[0].style.opacity = 1;
+}
+function placeStills() { const b = phoneBox(); stillBox.style.top = b.top + 'px'; stillBox.style.height = b.bot - b.top + 'px'; }
+function showStill(i) {
+  const n = stills[i], z = ++stillZ; n.style.zIndex = z; n.style.opacity = 1;
+  const done = () => { if (stillZ === z) stills.forEach(s => { if (s !== n) s.style.opacity = 0; }); };
+  if (reduce || !n.animate) return done();
+  n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-in-out' }).onfinish = done;
+}
 /* прокрутка → номер кадра: удержание A, заморозка, удержание B (откачка), сублимация, удержание C */
 function frameAt(p) {
   if (p < .12) return 0;
@@ -195,7 +207,8 @@ function railFill(p) {
 /* давление «дышит» в последнем знаке, как живой датчик */
 let curP = 1013;
 const fmtP = P => P >= 10 ? Math.round(P) : P.toFixed(P < 1 ? 2 : 1).replace('.', document.documentElement.lang === 'en' ? '.' : ',');
-if (!reduce) setInterval(() => { if (curP < 10) roll($('vP'), '' + fmtP(Math.max(.01, curP + (Math.random() - .5) * (curP < 1 ? .03 : .3)))); }, 650);
+let procOn = true;
+if (!reduce) setInterval(() => { if (curP < 10 && procOn) roll($('vP'), '' + fmtP(Math.max(.01, curP + (Math.random() - .5) * (curP < 1 ? .03 : .3)))); }, 650);
 const stageLight = $('stageLight');
 /* «микроскоп»: соты клеток; слои воды, льда, пара и влаги включаются по стадиям */
 const lensEl = $('lens') || document.createElementNS(NS, 'svg'), lensCap = $('lensCap') || document.createElement('b');
@@ -230,7 +243,7 @@ function setLens(i) {
 }
 if (!reduce) {
   document.documentElement.classList.add('js-scenes');
-  scenes.forEach((s, i) => { if (i) { gsap.set(s.querySelectorAll('.mask>span'), { yPercent: 110 }); gsap.set(s.querySelectorAll('.no,p'), { opacity: 0 }); } });
+  scenes.forEach((s, i) => { if (i) { gsap.set(s.querySelectorAll('.mask>span'), { yPercent: 150 }); gsap.set(s.querySelectorAll('.no,p'), { opacity: 0 }); } });
 }
 /* табло: каждая цифра - барабан 0-9 */
 function roll(el, str) {
@@ -245,9 +258,9 @@ function roll(el, str) {
 function showScene(idx, prev) {
   if (reduce || prev < 0) return;
   const dir = idx > prev ? 1 : -1, o = scenes[prev], n = scenes[idx];
-  gsap.to(o.querySelectorAll('.mask>span'), { yPercent: -110 * dir, duration: .55, ease: 'power3.in', overwrite: true });
+  gsap.to(o.querySelectorAll('.mask>span'), { yPercent: -150 * dir, duration: .55, ease: 'power3.in', overwrite: true });
   gsap.to(o.querySelectorAll('.no,p'), { opacity: 0, y: -14 * dir, duration: .4, ease: 'power2.in', overwrite: true });
-  gsap.fromTo(n.querySelectorAll('.mask>span'), { yPercent: 110 * dir }, { yPercent: 0, duration: 1.1, ease: 'expo.out', delay: .3, overwrite: true });
+  gsap.fromTo(n.querySelectorAll('.mask>span'), { yPercent: 150 * dir }, { yPercent: 0, duration: 1.1, ease: 'expo.out', delay: .3, overwrite: true });
   gsap.fromTo(n.querySelectorAll('.no,p'), { opacity: 0, y: 18 * dir }, { opacity: 1, y: 0, duration: .9, ease: 'power3.out', delay: .5, stagger: .08, overwrite: true });
 }
 function ui(p) {
@@ -262,7 +275,7 @@ function ui(p) {
   rail.forEach((r, i) => r.style.setProperty('--f', i === 0 ? clamp(p / STOPS[0]) : clamp((p - STOPS[i - 1]) / (STOPS[i] - STOPS[i - 1]))));
   $('gT').classList.toggle('hot', idx === 1 || idx === 3); $('gP').classList.toggle('hot', idx === 2);
   $('gM').classList.toggle('hot', idx >= 2);
-  drawTrail(p);
+  if (!LITE) drawTrail(p);
   if (idx !== active) { showScene(idx, active); setLens(idx); active = idx; scenes.forEach((e, i) => e.classList.toggle('on', i === idx)); rail.forEach((e, i) => { e.classList.toggle('on', i <= idx); e.classList.toggle('cur', i === idx); }); }
 }
 
@@ -271,10 +284,10 @@ let target = 0, cur = 0, shown = -1;
    когда прокрутка остановилась, мягко доводим до ближайшей стадии */
 {
   const sec = document.getElementById('process'), hint = $('hint');
-  const procST = ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: s => { target = s.progress; if (s.progress > .02) hint.classList.remove('on'); },
+  const procST = ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onToggle: s => { procOn = s.isActive; }, onUpdate: s => { target = s.progress; if (LITE) liteStage(Math.min(4, Math.floor(s.progress * 5))); if (s.progress > .02) hint.classList.remove('on'); },
     onEnter: () => setTimeout(() => { if (procST.progress < .03) hint.classList.add('on'); }, 1200) });
   const yAt = p => procST.start + (procST.end - procST.start) * p;
-  const toStop = (i, d) => lenis ? lenis.scrollTo(yAt(STOPS[i]), { duration: d, easing: t => 1 - Math.pow(1 - t, 3), force: true }) : scrollTo({ top: yAt(STOPS[i]), behavior: 'smooth' });
+  const toStop = (i, d) => LITE ? scrollTo({ top: yAt((i + .5) / 5), behavior: 'smooth' }) : lenis ? lenis.scrollTo(yAt(STOPS[i]), { duration: d, easing: t => 1 - Math.pow(1 - t, 3), force: true }) : scrollTo({ top: yAt(STOPS[i]), behavior: 'smooth' });
   let idle = null, snapping = false, fromP = null;
   /* доводка по направлению жеста: чуть сдвинули вниз - едем к следующей стадии, вверх - к предыдущей */
   const snap = () => {
@@ -289,6 +302,7 @@ let target = 0, cur = 0, shown = -1;
     if (Math.abs(yAt(STOPS[k]) - scrollY) < 3) return;
     snapping = true; toStop(k, .85); setTimeout(() => { snapping = false; }, 900);
   };
+  if (!LITE) {
   /* жест закончился (нет колеса/касания 140 мс) - сразу доводим, не ждём, пока затухнет инерция */
   let lastIn = 0, touching = false;
   const arm = () => { clearTimeout(idle); idle = setTimeout(() => { if (!touching) snap(); }, 140); };
@@ -301,9 +315,13 @@ let target = 0, cur = 0, shown = -1;
   addEventListener('scroll', () => { if (byTouch && !touching && !snapping) arm(); }, { passive: true });
   addEventListener('keyup', arm);
   if (!lenis) addEventListener('scroll', () => { if (!snapping) arm(); }, { passive: true });
+  }
   rail.forEach((r, i) => { r.style.cursor = 'pointer'; r.addEventListener('click', () => toStop(i, 1.2)); });
 }
-gsap.ticker.add(() => {
+let liteI = -1;
+function liteStage(i, force) { if (i === liteI && !force) return; const first = liteI < 0; if (i !== liteI && !first) showStill(i); liteI = i; ui(STOPS[i]); }
+if (LITE) { placeStills(); liteStage(0); addEventListener('resize', () => liteStage(liteI, true)); }
+else gsap.ticker.add(() => {
   cur = reduce ? target : cur + (target - cur) * .14;
   if (Math.abs(cur - shown) > .0004 || dirty) { shown = cur; dirty = false; draw(cur); ui(cur); }
 });
@@ -401,7 +419,8 @@ addEventListener('keydown', e => {
 });
 show(0); place(false);
 document.fonts && document.fonts.ready.then(() => place(false));
-addEventListener('resize', () => place(false));
+let wWas = innerWidth;
+addEventListener('resize', e => { if (e.isTrusted && innerWidth === wWas) return; wWas = innerWidth; place(false); });
 /* сама листает, пока посетитель не выбрал позицию; только когда витрина на экране */
 let inView = false;
 ScrollTrigger.create({ trigger: '#showcase', start: 'top 80%', end: 'bottom 20%', onToggle: s => { inView = s.isActive; } });
@@ -414,14 +433,27 @@ if (!reduce) {
   gsap.from('#namesWrap', { opacity: 0, y: 30, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#showcase', start: 'top 80%' } });
 }
 
+/* применение: строка под курсором показывает свой продукт справа */
+{
+  const li = [...document.querySelectorAll('#useList li')], im = [...document.querySelectorAll('#useStage img')];
+  li.forEach((l, i) => l.addEventListener('mouseenter', () => { li.forEach((x, k) => x.classList.toggle('on', k === i)); im.forEach((x, k) => x.classList.toggle('on', k === i)); }));
+}
+
 /* структура */
 if (!reduce) {
   /* разлом по прокрутке: настоящий ролик в замедлении, кадры листаются скроллом */
-  const B = LITE ? { n: 41 } : window.BRK || { n: 0 }, bc = document.getElementById('brk'), bx = bc.getContext('2d'), bf = [];
-  const bsrc = i => `media/${LITE ? 'crackm' : 'crackx'}/c${String(i + 1).padStart(4, '0')}.webp`;
-  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; if (LITE) { bf[i] = liteFrame(bsrc(i), () => { if (bShown < 0) bDraw(bLast); }); return; } const im = new Image(); im.decoding = 'async'; im.src = bsrc(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown < 0) bDraw(bLast); }; };
+  const B = window.BRK || { n: 0 }, bc = document.getElementById('brk'), bx = bc.getContext('2d'), bf = [];
+  const bsrc = i => `media/crackx/c${String(i + 1).padStart(4, '0')}.webp`;
+  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; const im = new Image(); im.decoding = 'async'; im.src = bsrc(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown < 0) bDraw(bLast); }; };
   const bAll = () => [6, 3, 1].forEach((st, k) => setTimeout(() => { for (let i = 0; i < B.n; i += st) bload(i); }, 300 + k * 400));
-  if (LITE) whenNear(bc, '250% 0px', bAll); else bAll();
+  if (LITE) {
+    /* телефон: ягода ломается один раз сама, когда доехала до середины экрана */
+    const im = new Image(); im.alt = ''; im.src = 'media/crackm/c0001.webp'; bc.after(im); bc.hidden = true;
+    let url = null, seen = false;
+    const play = () => { if (url && seen) { im.src = url; url = null; } };
+    whenNear(im, '150% 0px', () => fetch('media/crack-anim.webp').then(r => r.blob()).then(b => { url = URL.createObjectURL(b); play(); }).catch(() => {}));
+    whenNear(im, '-35% 0px', () => { seen = true; play(); });
+  } else bAll();
   let bShown = -1, bLast = 0;
   function bDraw(i) {
     bLast = i; let im = bf[i];
@@ -431,12 +463,12 @@ if (!reduce) {
     if (bc.width !== W || bc.height !== H) { bc.width = W; bc.height = H; }
     bx.clearRect(0, 0, W, H); bx.drawImage(im.bmp || im, 0, 0, W, H); bShown = i;
   }
-  ScrollTrigger.create({ trigger: '.st-media', start: 'center 90%', end: 'center 30%', scrub: .5, onUpdate: s => {
+  if (!LITE) ScrollTrigger.create({ trigger: '.st-media', start: 'center 90%', end: 'center 30%', scrub: .5, onUpdate: s => {
     /* первые 25% — ягода целая, дальше хрупкий скол и половинки расходятся в темпе прокрутки */
     const p = Math.max(0, (s.progress - .25) / .75), i = Math.min(B.n - 1, Math.round(p * (B.n - 1)));
     if (i !== bShown) bDraw(i);
   } });
-  addEventListener('resize', () => { bShown = -1; bDraw(bLast); });
+  if (!LITE) addEventListener('resize', () => { bShown = -1; bDraw(bLast); });
   gsap.from('.lead', { opacity: 0, y: 30, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.lead', start: 'top 88%' } });
   document.querySelectorAll('[data-count]').forEach(n => {
     const to = +n.dataset.count, pre = n.dataset.prefix || '', suf = n.dataset.suffix || '', o = { v: 0 };

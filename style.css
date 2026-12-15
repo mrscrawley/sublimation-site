@@ -177,7 +177,7 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .st-media{position:relative;aspect-ratio:1;max-height:84svh;width:100%;margin-inline:auto}
 .st-media::before{content:"";position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(closest-side,rgba(247,190,200,.75),rgba(247,190,200,.3) 50%,transparent);filter:blur(10px)}
 .st-inner{position:absolute;inset:0;animation:levit 7s ease-in-out infinite}
-.st-inner canvas{position:absolute;inset:-6%;width:112%;height:112%;display:block}
+.st-inner canvas,.st-inner img{position:absolute;inset:-6%;width:112%;height:112%;display:block}
 .st-copy{display:flex;flex-direction:column;gap:26px}
 .st-copy h2{font-size:clamp(56px,min(7.4vw,15svh),150px)}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px}
@@ -230,18 +230,21 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .use{position:relative;padding:clamp(56px,6vw,96px) var(--pad) 0}
 .use-head{margin-bottom:clamp(22px,2.6vw,40px)}
 .use-list{position:relative;z-index:2;list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
-.use-list li{display:grid;grid-template-columns:44px minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.8fr);align-items:baseline;gap:24px;padding:clamp(18px,3vh,30px) 0;border-top:1px solid var(--line);transition:padding .6s var(--ease)}
+.use-list li{display:grid;grid-template-columns:44px minmax(0,1.15fr) minmax(0,1fr);align-items:baseline;gap:8px 24px;padding:clamp(18px,3vh,30px) 0;border-top:1px solid var(--line);transition:padding .6s var(--ease)}
 .use-list b{font-family:var(--display);font-weight:300;text-transform:uppercase;font-size:clamp(30px,min(2.9vw,5.8svh),54px);line-height:.9;transition:color .4s,transform .6s var(--ease)}
 .use-d{color:var(--mute)}
-.use-f{text-align:right;color:var(--ink)}
+.use-f{grid-column:3;color:var(--ink)}
 .use-list li{position:relative}
 .use-list li>*:not(.use-img){position:relative;z-index:1}
 .use-list li::before{content:"";position:absolute;inset:0 calc(var(--pad) * -1);background:linear-gradient(90deg,transparent,rgba(212,36,94,.06) 30%,rgba(212,36,94,.06) 70%,transparent);opacity:0;transition:opacity .5s}
-.use-list li:hover::before{opacity:1}
-.use-list li:hover b{color:var(--berry)}
-.use-img{position:absolute;right:13%;top:50%;height:calc(100% - 18px);width:auto;aspect-ratio:1;object-fit:contain;pointer-events:none;opacity:0;transform:translateY(-50%) scale(.8) rotate(-6deg);transition:opacity .4s,transform .7s var(--ease);filter:drop-shadow(0 6px 8px rgba(110,20,45,.16))}
-.use-list li:hover .use-img{opacity:1;transform:translateY(-50%) scale(1) rotate(0)}
-@media (hover:none),(max-width:900px){.use-img{display:none}.use-list li{grid-template-columns:40px 1fr;gap:6px 14px}.use-d,.use-f{grid-column:2;text-align:left}}
+.use-list li.on::before{opacity:1}
+.use-list li.on b{color:var(--berry)}
+/* фото продукта стоит в своей колонке справа от списка; на телефоне - внутри строки */
+.use-body{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:center}
+.use-stage{position:relative;width:100%;aspect-ratio:1;max-height:62svh}
+.use-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:translateY(14px) scale(.96);transition:opacity .6s,transform .9s var(--ease)}
+.use-stage img.on{opacity:1;transform:none}
+.use-img{display:none}
 
 /* спецификация */
 .spec{padding:clamp(80px,9vw,140px) var(--pad) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(28px,5vw,80px);align-items:start}
@@ -374,4 +377,20 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .lite .aura,.lite .st-media::before,.lite .formats::before{filter:none}
 .lite .fmt-ph img,.lite .st-inner{animation:none}
 .lite .process{height:460vh}
+.stills{position:absolute;left:10px;right:10px;pointer-events:none}
+.stills img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+.lite .rail span::after{transition:width .8s var(--ease)}
+/* панель Safari то прячется, то появляется: закреплённые слои не должны менять размер вместе с ней */
+.lite .atmo{inset:0 0 auto 0;height:100lvh}
+.lite .hero-media{bottom:auto;height:100lvh}
+[hidden]{display:none!important}
 @media (max-width:480px){.nav{gap:10px}.nav-r{gap:8px}.nav .logo{letter-spacing:.16em}.nav-cta{padding:10px 13px;letter-spacing:.1em}.lang span{padding:7px 7px 7px calc(7px + .1em);letter-spacing:.1em}}
+
+@media (max-width:900px){
+  .use-body{display:block}.use-stage{display:none}
+  .use-list li,.use-list li:first-child{grid-template-columns:30px minmax(0,1fr) 104px;gap:6px 14px;align-items:start;padding:18px 0}
+  .use-list li>.mono:first-child{padding-top:9px}
+  .use-d,.use-f{grid-column:2}
+  .use-list li>.use-img{display:block;grid-column:3;grid-row:1/4;align-self:center;width:104px;height:104px;object-fit:contain}
+  .use-list li::before{display:none}.use-list li.on b{color:inherit}
+}
