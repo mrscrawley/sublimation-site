@@ -22,7 +22,7 @@ if (!reduce && window.Lenis) {
   gsap.ticker.lagSmoothing(0);
   document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const el = document.querySelector(a.getAttribute('href')); if (!el) return;
-    e.preventDefault();
+    e.preventDefault(); if (e.detail) a.blur(); // после клика мышью рамка фокуса на пункте не нужна
     /* встаём заголовком секции сразу под шапку, а не на её верхний отступ; «Процесс» закреплён - его ставим целиком */
     const h = el.id === 'process' || el.id === 'top' ? null : el.querySelector('h2'), nav = document.querySelector('.nav');
     lenis.scrollTo(h || el, { duration: 1.6, offset: h ? -((nav ? nav.offsetHeight : 0) + 12) : 0 });
@@ -87,7 +87,7 @@ const TOTAL = SEQ.n1 + SEQ.n2;
 const cv = document.getElementById('seq'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 const frames = new Array(TOTAL);
-const src = i => i < SEQ.n1 ? `${SEQDIR}a${String(i + 1).padStart(4, '0')}.webp` : `${SEQDIR}b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp`;
+const src = i => i < SEQ.n1 ? `${SEQDIR}a${String(i + 1).padStart(4, '0')}.webp?v=3` : `${SEQDIR}b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp?v=3`;
 function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return; if (LITE) { frames[i] = liteFrame(src(i), () => { dirty = true; }); return; } const im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i === lastDrawn || lastDrawn < 0) dirty = true; }; }
 /* сначала редкая сетка кадров, потом все подряд */
 [8, 4, 2, 1].forEach((step, k) => setTimeout(() => { for (let i = 0; i < TOTAL; i += step) load(i); }, k * 500));
@@ -96,6 +96,14 @@ let W = 0, H = 0, dirty = true, lastDrawn = -1;
 function size() { const d = Math.min(1.5, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w === W && h === H) return; W = cv.width = w; H = cv.height = h; dirty = true; }
 addEventListener('resize', size); size();
 
+let pBox = null;
+function phoneBox() {
+  if (pBox) return pBox;
+  const c = document.querySelector('.copy'), top = c.offsetTop + Math.max(...[...c.querySelectorAll('.scene')].map(s => s.offsetHeight)) + 10;
+  return (pBox = { top, bot: document.querySelector('.rail').offsetTop - 14 });
+}
+addEventListener('resize', () => { pBox = null; dirty = true; });
+document.fonts && document.fonts.ready.then(() => { pBox = null; dirty = true; });
 /* прокрутка → номер кадра: удержание A, заморозка, удержание B (откачка), сублимация, удержание C */
 function frameAt(p) {
   if (p < .12) return 0;
@@ -113,8 +121,9 @@ function draw(p) {
   ctx.clearRect(0, 0, W, H);
   let r, x, y;
   if (H > W) {
-    /* телефон: облако фруктов крупно, в верхней части кадра */
-    r = (W * 1.55 / iw) * zoom; x = (W - iw * r) / 2; y = H * .7 - ih * r * .46;
+    /* телефон: отдельная композиция в два яруса целиком помещается между текстом стадии и шкалой */
+    const k = W / cv.clientWidth, b = phoneBox(), m = 10 * k;
+    r = Math.min((W - m * 2) / iw, (b.bot - b.top) * k / ih); x = (W - iw * r) / 2; y = (b.top + b.bot) / 2 * k - ih * r / 2;
   } else {
     /* широкий экран: облако над текстом стадий, левее приборов */
     const h0 = Math.min(H * .6, W * .36);
@@ -439,7 +448,7 @@ if (!reduce) {
   /* производство */
   gsap.from('.spec-list div', { opacity: 0, y: 24, duration: .9, ease: 'power3.out', stagger: .07, scrollTrigger: { trigger: '.spec-list', start: 'top 85%' } });
   /* карта: контур области прорисовывается, затем появляются реки и Елец */
-  const mtl = gsap.timeline({ scrollTrigger: { trigger: '.map', start: 'top 80%' } });
+  const mtl = gsap.timeline({ scrollTrigger: { trigger: '.map', start: 'top 108%' } }).timeScale(1.5);
   mtl.fromTo('.m-reg', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut' })
      .from('.m-fill', { opacity: 0, duration: 1 }, .8)
      .from('.m-riv,.m-rl', { opacity: 0, duration: 1, stagger: .08 }, 1.2)
