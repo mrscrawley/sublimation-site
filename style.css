@@ -160,6 +160,7 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .vitrine .float{animation:levit 6s ease-in-out infinite,sway 11s ease-in-out infinite}
 @keyframes sway{0%,100%{rotate:y -11deg}50%{rotate:y 11deg}}
 @keyframes levit{0%,100%{translate:0 -10px}50%{translate:0 12px}}
+#vName{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .vmeta{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}
 .vmeta b{font-family:var(--display);font-weight:300;text-transform:uppercase;font-size:clamp(34px,3.2vw,56px);line-height:.9}
 .vmeta .chips{justify-content:center}
