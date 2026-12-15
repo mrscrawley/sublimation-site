@@ -327,7 +327,11 @@ function place(anim) {
     const s = MID + mod(slot); if (s !== slot) { slot = s; gsap.set(namesEl, { x: xFor(slot) }); mark(); }
   } });
 }
-function go(s) { slot = s; show(mod(s)); place(true); }
+function go(s) {
+  /* при быстрых жестах подряд лента не должна добежать до края копий */
+  if (s < N || s >= N * 4) { const m = MID + mod(s), k = m - s; gsap.set(namesEl, { x: gsap.getProperty(namesEl, 'x') + xFor(m) - xFor(s) }); s += k; }
+  slot = s; show(mod(s)); place(true);
+}
 const step = d => go(slot + d);
 btns.forEach(b => b.addEventListener('click', () => { if (dragged) return; userTook = true; go(+b.dataset.j); }));
 document.getElementById('vPrev').addEventListener('click', () => { userTook = true; step(-1); });
@@ -340,13 +344,29 @@ addEventListener('pointerup', e => {
   if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { dragged = true; userTook = true; step(dx < 0 ? 1 : -1); setTimeout(() => { dragged = false; }, 50); }
 });
 addEventListener('pointercancel', () => { px = null; });
-/* горизонтальный жест трекпада: один жест - один шаг */
-let wLock = 0, wAcc = 0;
-showcase.addEventListener('wheel', e => {
-  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-  e.preventDefault(); const now = performance.now();
-  if (now < wLock) { wLock = now + 220; return; }
-  wAcc += e.deltaX; if (Math.abs(wAcc) > 30) { userTook = true; step(wAcc > 0 ? 1 : -1); wAcc = 0; wLock = now + 420; }
+/* горизонтальный жест трекпада: один жест - один шаг. Хвост инерции только затухает,
+   поэтому новый свайп узнаём по паузе, смене направления или новому разгону */
+const swp = { last: 0, acc: 0, fired: false, at: 0, dir: 0, peak: 0, low: 0 };
+document.getElementById('range').addEventListener('wheel', e => {
+  const dx = e.deltaX, ad = Math.abs(dx);
+  if (ad <= Math.abs(e.deltaY) * .8) return;
+  e.preventDefault();
+  const now = performance.now(), fresh = () => { swp.acc = 0; swp.fired = false; };
+  if (now - swp.last > 120) fresh();
+  swp.last = now;
+  if (swp.fired) {
+    if (Math.sign(dx) !== swp.dir && ad > 4) fresh();
+    else {
+      swp.peak = Math.max(swp.peak, ad);
+      if (swp.low || ad < swp.peak * .6) {
+        swp.low = swp.low ? Math.min(swp.low, ad) : ad;
+        if (now - swp.at > 200 && ad > swp.low * 1.6 + 5) fresh();
+      }
+    }
+  }
+  if (swp.fired) return;
+  swp.acc += dx;
+  if (Math.abs(swp.acc) > 20) { swp.fired = true; swp.at = now; swp.dir = Math.sign(swp.acc); swp.peak = ad; swp.low = 0; userTook = true; step(swp.dir); }
 }, { passive: false });
 /* стрелки ← → листают, когда витрина на экране (не мешают полям формы) */
 addEventListener('keydown', e => {
