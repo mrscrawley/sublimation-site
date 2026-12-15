@@ -79,7 +79,7 @@ document.querySelectorAll('.reveal').forEach(h => {
 });
 
 /* ───── процесс ───── */
-const SEQ = window.SEQ || { n1: 0, n2: 0 }, SEQDIR = 'media/seqy/';
+const SEQ = window.SEQ || { n1: 0, n2: 0 }, SEQDIR = 'media/seqz/';
 const TOTAL = SEQ.n1 + SEQ.n2;
 const cv = document.getElementById('seq'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
@@ -343,7 +343,7 @@ const RANGE = [
   ['banana', 'Банан', ['1-5 мм', 'слайсы', 'порошок'], '#f6ebbf']
 ];
 /* предзагрузка вырезок */
-const preRange = () => RANGE.forEach(([k]) => { const i = new Image(); i.src = `media/float/${k}.webp`; });
+const preRange = () => RANGE.forEach(([k]) => { const i = new Image(); i.src = `media/float2/${k}.webp`; });
 if (LITE) whenNear(document.getElementById('range'), '200% 0px', preRange); else preRange();
 const namesEl = document.getElementById('names'), vit = document.getElementById('vitrine'), showcase = document.getElementById('showcase');
 const N = RANGE.length, COPIES = 5, MID = N * 2;
@@ -354,9 +354,10 @@ let vCur = -1, slot = MID, front = flyA, back = flyB, userTook = false;
 function show(i) {
   if (i === vCur) return; vCur = i;
   const [k, n, f, tone] = RANGE[i];
-  back.src = `media/float/${k}.webp`; back.alt = `${n}, сублимированная`;
+  back.src = `media/float2/${k}.webp`; back.alt = `${n}, сублимированная`;
   back.classList.add('on'); front.classList.remove('on'); [front, back] = [back, front];
   vit.style.setProperty('--tone', tone);
+  if (window.Spin) Spin.show(k);
   document.getElementById('vName').textContent = n;
   document.getElementById('vChips').innerHTML = f.map(x => `<span>${x}</span>`).join('');
 }
@@ -424,12 +425,13 @@ addEventListener('resize', e => { if (e.isTrusted && innerWidth === wWas) return
 /* сама листает, пока посетитель не выбрал позицию; только когда витрина на экране */
 let inView = false;
 ScrollTrigger.create({ trigger: '#showcase', start: 'top 80%', end: 'bottom 20%', onToggle: s => { inView = s.isActive; } });
-setInterval(() => { if (inView && !userTook && !reduce) step(1); }, 3200);
+setInterval(() => { if (inView && !userTook && !reduce) step(1); }, window.Spin ? 6500 : 3200);
 /* продукт парит и слегка следует за курсором */
-[flyA, flyB].forEach(el => el.classList.add('float'));
+const flies = [flyA, flyB, ...(window.Spin ? [Spin.el] : [])];
+flies.forEach(el => el.classList.add('float'));
 if (!reduce) {
-  vit.addEventListener('mousemove', e => { const r = vit.getBoundingClientRect(); const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5; gsap.to([flyA, flyB], { x: dx * 40, y: dy * 30, rotate: dx * 6, duration: 1.2, ease: 'power3.out', overwrite: 'auto' }); });
-  vit.addEventListener('mouseleave', () => gsap.to([flyA, flyB], { x: 0, y: 0, rotate: 0, duration: 1.6, ease: 'power3.out' }));
+  vit.addEventListener('mousemove', e => { const r = vit.getBoundingClientRect(); const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5; gsap.to(flies, { x: dx * 40, y: dy * 30, rotate: dx * 6, duration: 1.2, ease: 'power3.out', overwrite: 'auto' }); });
+  vit.addEventListener('mouseleave', () => gsap.to(flies, { x: 0, y: 0, rotate: 0, duration: 1.6, ease: 'power3.out' }));
   gsap.from('#namesWrap', { opacity: 0, y: 30, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#showcase', start: 'top 80%' } });
 }
 
@@ -439,8 +441,25 @@ if (!reduce) {
   li.forEach((l, i) => l.addEventListener('mouseenter', () => { li.forEach((x, k) => x.classList.toggle('on', k === i)); im.forEach((x, k) => x.classList.toggle('on', k === i)); }));
 }
 
-/* структура */
+/* структура: малина из пяти слоёв. Двигаются только слои, этим занят видеочип: ни кадров, ни холста.
+   ?klubnika в адресе показывает прежний вариант с клубникой - для сравнения */
+const OLDCRACK = /[?&]klubnika/.test(location.search);
+if (!OLDCRACK) {
+  const bc = document.getElementById('brk'), box = bc.parentElement; bc.remove();
+  const L = {}; ['up', 'lo', 'crumbs', 'wup', 'wlo'].forEach(n => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = `media/crackr/${n}.webp?v=1`; im.className = 'ck'; box.appendChild(im); L[n] = im; });
+  const tl = gsap.timeline({ paused: true });
+  /* трещина раскрывается поперёк ягоды, прежняя поверхность едет вместе со своей половинкой и тает у скола */
+  tl.to([L.wup, L.wlo], { opacity: 0, duration: .34, ease: 'power1.inOut' }, 0)
+    .fromTo([L.up, L.wup], { xPercent: 0, yPercent: 0, rotation: 0 }, { xPercent: -1.4, yPercent: -4.4, rotation: -3.2, duration: 1, ease: 'power2.out' }, 0)
+    .fromTo([L.lo, L.wlo], { xPercent: 0, yPercent: 0, rotation: 0 }, { xPercent: 1.4, yPercent: 4.4, rotation: 3.2, duration: 1, ease: 'power2.out' }, 0)
+    .fromTo(L.crumbs, { opacity: 0, scale: .9 }, { opacity: 1, duration: .25, ease: 'none' }, .08)
+    .to(L.crumbs, { scale: 1.12, yPercent: 2.5, rotation: 5, duration: .92, ease: 'power1.out' }, .08);
+  if (reduce) tl.progress(1);
+  else if (LITE) ScrollTrigger.create({ trigger: '.st-media', start: 'center 62%', once: true, onEnter: () => gsap.to(tl, { progress: 1, duration: 1.7, ease: 'power1.inOut' }) });
+  else ScrollTrigger.create({ trigger: '.st-media', start: 'center 72%', end: 'center 30%', scrub: .5, animation: tl });
+}
 if (!reduce) {
+  if (OLDCRACK) {
   /* разлом по прокрутке: настоящий ролик в замедлении, кадры листаются скроллом */
   const B = window.BRK || { n: 0 }, bc = document.getElementById('brk'), bx = bc.getContext('2d'), bf = [];
   const bsrc = i => `media/crackx/c${String(i + 1).padStart(4, '0')}.webp`;
@@ -469,6 +488,7 @@ if (!reduce) {
     if (i !== bShown) bDraw(i);
   } });
   if (!LITE) addEventListener('resize', () => { bShown = -1; bDraw(bLast); });
+  }
   gsap.from('.lead', { opacity: 0, y: 30, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.lead', start: 'top 88%' } });
   document.querySelectorAll('[data-count]').forEach(n => {
     const to = +n.dataset.count, pre = n.dataset.prefix || '', suf = n.dataset.suffix || '', o = { v: 0 };

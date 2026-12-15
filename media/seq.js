@@ -1,1 +1,1 @@
-window.SEQ={n1:121,n2:121};
+window.SEQ={n1:61,n2:61};

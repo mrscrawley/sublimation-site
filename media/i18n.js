@@ -39,7 +39,7 @@ window.EN = {
 "Елец, Липецкая область":"Yelets, Lipetsk region","Разделы":"Sections","© 2026 Sublime · концепт сайта":"© 2026 Sublime · website concept","Изображения сгенерированы":"Images are AI-generated",
 "Поддон с фруктами и ягодами в камере сублимации: вид меняется по стадиям процесса":"Tray of fruit and berries in a freeze-drying chamber, changing stage by stage",
 "Фазовая диаграмма воды с траекторией партии":"Phase diagram of water with the batch path",
-"Сублимированная клубника ломается пополам: внутри сухая пористая структура":"Freeze-dried strawberry snapping in half: dry porous structure inside",
+"Сублимированная малина ломается пополам: внутри сухая пористая структура":"Freeze-dried raspberry snapping in half: dry porous structure inside",
 "Целые сублимированные ягоды клубники":"Whole freeze-dried strawberries","Слайсы сублимированной клубники":"Freeze-dried strawberry slices","Кусочки сублимированной клубники":"Freeze-dried strawberry pieces","Порошок сублимированной клубники":"Freeze-dried strawberry powder",
 "Карта Липецкой области: производство в Ельце":"Map of the Lipetsk region: production in Yelets","Свернуть форму":"Collapse form","например, 200":"e.g. 200","Для какого продукта, требования к фракции":"Which product, size requirements",
 "Sublime - сублимированные фрукты и ягоды из Ельца":"Sublime - freeze-dried fruit and berries from Yelets",

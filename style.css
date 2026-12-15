@@ -402,3 +402,11 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .hero-veil{display:none}
 .lite .hero-veil{display:block;position:absolute;z-index:-1;pointer-events:none;left:0;right:0;top:36%;height:290%;
   background:linear-gradient(180deg,rgba(var(--bg-rgb),0) 0,rgba(var(--bg-rgb),.06) 2.5%,rgba(var(--bg-rgb),.24) 5.5%,rgba(var(--bg-rgb),.52) 8.5%,rgba(var(--bg-rgb),.8) 11.5%,rgba(var(--bg-rgb),.95) 14%,var(--bg) 16.5%,var(--bg) 80%,rgba(var(--bg-rgb),0) 100%)}
+
+.st-inner img.ck{inset:2%;width:96%;height:96%;will-change:transform,opacity}
+
+/* вращение: холст повторяет рамку фото с запасом по краям (кадр ролика шире фото в 1024/820 раза) */
+.spin{position:absolute;left:50%;top:50%;width:114.9%;height:114.9%;margin:-57.45% 0 0 -57.45%;opacity:0;pointer-events:none;transition:opacity .45s}
+.spin.on{opacity:1}
+.spinning .fly.on{opacity:0;transition:opacity .45s .2s}
+.spinnable .fly{filter:none}
