@@ -33,13 +33,16 @@ window.Spin = (() => {
     }
     next(() => loop(t));
   }
-  /* ролик забираем целиком и с высоким приоритетом, чтобы он не стоял в очереди за кадрами соседних секций */
-  const got = {}; let ctl = null;
-  const clip = k => {
-    if (got[k]) return Promise.resolve(got[k]);
-    if (ctl) ctl.abort(); ctl = new AbortController();
-    return fetch(`media/spin/${k}.mp4?v=3`, { priority: 'high', signal: ctl.signal }).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => got[k] = URL.createObjectURL(b));
+  /* ролик забираем целиком и с высоким приоритетом; следующий вкус подгружаем заранее, чтобы вращение начиналось сразу */
+  const got = {}; let after = null;
+  const clip = (k, pr) => {
+    if (got[k]) return got[k].p;
+    const c = new AbortController(), g = got[k] = { c, done: false };
+    g.p = fetch(`media/spin/${k}.mp4?v=3`, { priority: pr || 'high', signal: c.signal }).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { g.done = true; return URL.createObjectURL(b); });
+    g.p.catch(() => { if (got[k] === g) delete got[k]; });
+    return g.p;
   };
+  const drop = k => Object.keys(got).forEach(n => { if (n !== k && !got[n].done) { got[n].c.abort(); delete got[n]; } });
   function start() {
     clearTimeout(wait); turn++; v.pause(); off();
     if (!seen || !key || lost) return;
@@ -47,16 +50,19 @@ window.Spin = (() => {
     /* ролик берём, только если на вкусе задержались: при быстром листании ничего не грузится.
        Первый кадр ролика = фото, поэтому подмена мгновенная; ждём, пока фото доедет до полного размера */
     wait = setTimeout(() => {
-      const go = () => { if (t !== turn) return; const p = v.play(); (p || Promise.resolve()).then(() => next(() => loop(t))).catch(() => {}); };
-      const ready = () => { if (t === turn) wait = setTimeout(go, Math.max(0, born + 1250 - performance.now())); };
+      const go = () => { if (t !== turn) return; const p = v.play(); (p || Promise.resolve()).then(() => { next(() => loop(t)); if (after) clip(after, 'low').catch(() => {}); }).catch(() => {}); };
+      const ready = () => { if (t === turn) wait = setTimeout(go, Math.max(0, born + 680 - performance.now())); };
+      drop(k);
       clip(k).then(u => {
         if (t !== turn) return;
         if (v.src !== u) v.src = u; else v.currentTime = 0;
         if (v.readyState >= 3 && !v.seeking) ready(); else v.addEventListener('canplay', ready, { once: true });
       }).catch(() => {});
-    }, 450);
+    }, got[k] ? 0 : 120);
   }
   new IntersectionObserver(e => { const s = e[e.length - 1].isIntersecting; if (s !== seen) { seen = s; start(); } }, { threshold: .35 }).observe(box);
+  /* первый ролик берём на подходе к витрине */
+  const near = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting) && key) { near.disconnect(); clip(key).catch(() => {}); } }, { rootMargin: '120% 0px' }); near.observe(box);
   document.addEventListener('visibilitychange', () => { if (document.hidden) v.pause(); else if (seen) start(); });
-  return { show(k) { key = k; born = performance.now(); start(); }, el: cv };
+  return { show(k, nx) { key = k; after = nx; born = performance.now(); start(); }, el: cv };
 })();

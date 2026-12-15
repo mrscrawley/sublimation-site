@@ -279,12 +279,12 @@ function ui(p) {
   if (idx !== active) { showScene(idx, active); setLens(idx); active = idx; scenes.forEach((e, i) => e.classList.toggle('on', i === idx)); rail.forEach((e, i) => { e.classList.toggle('on', i <= idx); e.classList.toggle('cur', i === idx); }); }
 }
 
-let target = 0, cur = 0, shown = -1;
+let target = 0, cur = 0, shown = -1, aim = null; /* aim - стадия, к которой едем при доводке */
 /* процесс: обычная прокрутка (страница никогда не блокируется), секция закреплена;
    когда прокрутка остановилась, мягко доводим до ближайшей стадии */
 {
   const sec = document.getElementById('process'), hint = $('hint');
-  const procST = ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onToggle: s => { procOn = s.isActive; }, onUpdate: s => { target = s.progress; if (LITE) liteStage(Math.min(4, Math.floor(s.progress * 5))); if (s.progress > .02) hint.classList.remove('on'); },
+  const procST = ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onToggle: s => { procOn = s.isActive; }, onUpdate: s => { target = aim == null ? s.progress : aim; if (LITE) liteStage(Math.min(4, Math.floor(s.progress * 5))); if (s.progress > .02) hint.classList.remove('on'); },
     onEnter: () => setTimeout(() => { if (procST.progress < .03) hint.classList.add('on'); }, 1200) });
   const yAt = p => procST.start + (procST.end - procST.start) * p;
   const toStop = (i, d) => LITE ? scrollTo({ top: yAt((i + .5) / 5), behavior: 'smooth' }) : lenis ? lenis.scrollTo(yAt(STOPS[i]), { duration: d, easing: t => 1 - Math.pow(1 - t, 3), force: true }) : scrollTo({ top: yAt(STOPS[i]), behavior: 'smooth' });
@@ -300,7 +300,7 @@ let target = 0, cur = 0, shown = -1;
     else if (d > 0) { k = STOPS.findIndex(v => v > f + .004); if (k < 0) return; const nx = STOPS.findIndex(v => v >= p); if (nx > k && p - STOPS[nx - 1] < (STOPS[nx] - p) * .5) k = nx - 1; else if (nx > k) k = nx; }
     else { k = -1; STOPS.forEach((v, i) => { if (v < f - .004) k = i; }); if (k < 0) return; let pv = -1; STOPS.forEach((v, i) => { if (v <= p) pv = i; }); if (pv >= 0 && pv < k) k = (STOPS[pv + 1] - p < (p - STOPS[pv]) * .5) ? pv + 1 : pv; }
     if (Math.abs(yAt(STOPS[k]) - scrollY) < 3) return;
-    snapping = true; toStop(k, .85); setTimeout(() => { snapping = false; }, 900);
+    snapping = true; target = aim = STOPS[k]; toStop(k, .85); setTimeout(() => { snapping = false; aim = null; target = procST.progress; }, 900);
   };
   if (!LITE) {
   /* жест закончился (нет колеса/касания 140 мс) - сразу доводим, не ждём, пока затухнет инерция */
@@ -308,7 +308,7 @@ let target = 0, cur = 0, shown = -1;
   const arm = () => { clearTimeout(idle); idle = setTimeout(() => { if (!touching) snap(); }, 140); };
   addEventListener('wheel', () => { byTouch = false; if (fromP == null) fromP = procST.progress; lastIn = performance.now(); if (!snapping) arm(); }, { passive: true });
   let byTouch = false;
-  addEventListener('touchstart', () => { touching = true; byTouch = true; snapping = false; fromP = procST.progress; clearTimeout(idle); }, { passive: true });
+  addEventListener('touchstart', () => { touching = true; byTouch = true; snapping = false; aim = null; fromP = procST.progress; clearTimeout(idle); }, { passive: true });
   const lift = () => { touching = false; arm(); };
   addEventListener('touchend', lift, { passive: true }); addEventListener('touchcancel', lift, { passive: true });
   /* на телефоне ждём, пока страница сама остановится: доводка не спорит с инерцией */
@@ -322,7 +322,10 @@ let liteI = -1;
 function liteStage(i, force) { if (i === liteI && !force) return; const first = liteI < 0; if (i !== liteI && !first) showStill(i); liteI = i; ui(STOPS[i]); }
 if (LITE) { placeStills(); liteStage(0); addEventListener('resize', () => liteStage(liteI, true)); }
 else gsap.ticker.add(() => {
-  cur = reduce ? target : cur + (target - cur) * .14;
+  /* кадры идут с ровной скоростью, как видео: не ползут по одному в конце шага и не прыгают в начале */
+  const left = target - cur, dt = Math.min(3, gsap.ticker.deltaRatio());
+  let v = Math.max(Math.abs(left) * .2, .0045) * dt; if (aim != null) v = Math.min(v, .011 * dt);
+  cur = reduce || Math.abs(left) <= v ? target : cur + Math.sign(left) * v;
   if (Math.abs(cur - shown) > .0004 || dirty) { shown = cur; dirty = false; draw(cur); ui(cur); }
 });
 window.__setP = v => { target = cur = v; dirty = true; };
@@ -357,7 +360,7 @@ function show(i) {
   back.src = `media/float2/${k}.webp?v=3`; back.alt = `${n}, сублимированная`;
   back.classList.add('on'); front.classList.remove('on'); [front, back] = [back, front];
   vit.style.setProperty('--tone', tone);
-  if (window.Spin) Spin.show(k);
+  if (window.Spin) Spin.show(k, RANGE[(i + 1) % RANGE.length][0]);
   document.getElementById('vName').textContent = n;
   document.getElementById('vChips').innerHTML = f.map(x => `<span>${x}</span>`).join('');
 }
@@ -429,9 +432,11 @@ setInterval(() => { if (inView && !userTook && !reduce) step(1); }, window.Spin 
 /* продукт парит и слегка следует за курсором */
 const flies = [flyA, flyB, ...(window.Spin ? [Spin.el] : [])];
 flies.forEach(el => el.classList.add('float'));
+/* за курсором двигаем общую рамку: если двигать сами фото, у спрятанного слоя навсегда остаётся уменьшенный размер */
+const vbox = vit.querySelector('.vimg');
 if (!reduce) {
-  vit.addEventListener('mousemove', e => { const r = vit.getBoundingClientRect(); const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5; gsap.to(flies, { x: dx * 40, y: dy * 30, rotate: dx * 6, duration: 1.2, ease: 'power3.out', overwrite: 'auto' }); });
-  vit.addEventListener('mouseleave', () => gsap.to(flies, { x: 0, y: 0, rotate: 0, duration: 1.6, ease: 'power3.out' }));
+  vit.addEventListener('mousemove', e => { const r = vit.getBoundingClientRect(); const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5; gsap.to(vbox, { x: dx * 40, y: dy * 30, rotate: dx * 6, duration: 1.2, ease: 'power3.out', overwrite: 'auto' }); });
+  vit.addEventListener('mouseleave', () => gsap.to(vbox, { x: 0, y: 0, rotate: 0, duration: 1.6, ease: 'power3.out' }));
   gsap.from('#namesWrap', { opacity: 0, y: 30, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#showcase', start: 'top 80%' } });
 }
 
