@@ -39,7 +39,7 @@ window.Spin = (() => {
     const t = turn, k = key;
     /* ролик берём, только если на вкусе задержались: при быстром листании ничего не грузится */
     wait = setTimeout(() => {
-      const u = `media/spin/${k}.mp4?v=1`; if (v.getAttribute('src') !== u) v.src = u; else v.currentTime = 0;
+      const u = `media/spin/${k}.mp4?v=2`; if (v.getAttribute('src') !== u) v.src = u; else v.currentTime = 0;
       const p = v.play(); (p || Promise.resolve()).then(() => next(() => loop(t))).catch(() => {});
     }, 650);
   }

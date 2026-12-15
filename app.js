@@ -343,7 +343,7 @@ const RANGE = [
   ['banana', 'Банан', ['1-5 мм', 'слайсы', 'порошок'], '#f6ebbf']
 ];
 /* предзагрузка вырезок */
-const preRange = () => RANGE.forEach(([k]) => { const i = new Image(); i.src = `media/float2/${k}.webp`; });
+const preRange = () => RANGE.forEach(([k]) => { const i = new Image(); i.src = `media/float2/${k}.webp?v=2`; });
 if (LITE) whenNear(document.getElementById('range'), '200% 0px', preRange); else preRange();
 const namesEl = document.getElementById('names'), vit = document.getElementById('vitrine'), showcase = document.getElementById('showcase');
 const N = RANGE.length, COPIES = 5, MID = N * 2;
@@ -354,7 +354,7 @@ let vCur = -1, slot = MID, front = flyA, back = flyB, userTook = false;
 function show(i) {
   if (i === vCur) return; vCur = i;
   const [k, n, f, tone] = RANGE[i];
-  back.src = `media/float2/${k}.webp`; back.alt = `${n}, сублимированная`;
+  back.src = `media/float2/${k}.webp?v=2`; back.alt = `${n}, сублимированная`;
   back.classList.add('on'); front.classList.remove('on'); [front, back] = [back, front];
   vit.style.setProperty('--tone', tone);
   if (window.Spin) Spin.show(k);
