@@ -177,7 +177,7 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .st-media{position:relative;aspect-ratio:1;max-height:84svh;width:100%;margin-inline:auto}
 .st-media::before{content:"";position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(closest-side,rgba(247,190,200,.75),rgba(247,190,200,.3) 50%,transparent);filter:blur(10px)}
 .st-inner{position:absolute;inset:0;animation:levit 7s ease-in-out infinite}
-.st-inner canvas,.st-inner img{position:absolute;inset:2%;width:96%;height:96%;display:block}
+.st-inner canvas,.st-inner img{position:absolute;inset:-6%;width:112%;height:112%;display:block}
 .st-copy{display:flex;flex-direction:column;gap:26px}
 .st-copy h2{font-size:clamp(56px,min(7.4vw,15svh),150px)}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px}

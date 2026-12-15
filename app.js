@@ -447,7 +447,7 @@ if (!reduce) {
 }
 
 /* структура: настоящий ролик разлома малины, разобранный на кадры */
-const BR = { src: i => `media/crackf/c${String(i + 1).padStart(4, '0')}.webp?v=1`, n: (window.BRK || {}).n || 0, first: 'media/crackf/first.webp?v=1', anim: 'media/crackf/anim.webp?v=1', hold: .12 };
+const BR = { src: i => `media/crackf/c${String(i + 1).padStart(4, '0')}.webp?v=2`, n: (window.BRK || {}).n || 0, first: 'media/crackf/first.webp?v=2', anim: 'media/crackf/anim.webp?v=2', hold: .12 };
 if (reduce) { const im = new Image(); im.alt = ''; im.src = BR.src(BR.n - 1); document.getElementById('brk').replaceWith(im); }
 if (!reduce) {
   {
@@ -472,7 +472,7 @@ if (!reduce) {
     if (bc.width !== W || bc.height !== H) { bc.width = W; bc.height = H; }
     bx.clearRect(0, 0, W, H); bx.drawImage(im.bmp || im, 0, 0, W, H); bShown = i;
   }
-  if (!LITE) ScrollTrigger.create({ trigger: '.st-media', start: 'center 90%', end: 'center 30%', scrub: .5, onUpdate: s => {
+  if (!LITE) ScrollTrigger.create({ trigger: '.st-media', start: 'center 88%', end: 'center 44%', scrub: .5, onUpdate: s => {
     /* сначала ягода целая, дальше она крошится и половинки расходятся в темпе прокрутки */
     const p = Math.max(0, (s.progress - B.hold) / (1 - B.hold)), i = Math.min(B.n - 1, Math.round(p * (B.n - 1)));
     if (i !== bShown) bDraw(i);
