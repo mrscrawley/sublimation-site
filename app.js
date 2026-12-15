@@ -535,4 +535,15 @@ if (!reduce) {
   btn.addEventListener('click', () => set(lang === 'en' ? 'ru' : 'en'));
   if (lang === 'en') set('en');
 })();
+
+/* фоновое видео: iOS иногда не стартует autoplay (режим энергосбережения, медленная сеть) - запускаем вручную и по первому касанию */
+(() => {
+  const v = document.getElementById('heroVideo'); if (!v) return;
+  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+  const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  go(); v.addEventListener('loadeddata', go, { once: true });
+  const kick = () => { go(); if (!v.paused) ['touchstart', 'scroll', 'click'].forEach(e => removeEventListener(e, kick)); };
+  ['touchstart', 'scroll', 'click'].forEach(e => addEventListener(e, kick, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
+})();
 })();
