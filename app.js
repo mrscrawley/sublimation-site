@@ -12,7 +12,10 @@ if (!reduce && window.Lenis) {
   gsap.ticker.lagSmoothing(0);
   document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const el = document.querySelector(a.getAttribute('href')); if (!el) return;
-    e.preventDefault(); lenis.scrollTo(el, { duration: 1.6 });
+    e.preventDefault();
+    /* встаём заголовком секции сразу под шапку, а не на её верхний отступ; «Процесс» закреплён - его ставим целиком */
+    const h = el.id === 'process' || el.id === 'top' ? null : el.querySelector('h2'), nav = document.querySelector('.nav');
+    lenis.scrollTo(h || el, { duration: 1.6, offset: h ? -((nav ? nav.offsetHeight : 0) + 12) : 0 });
   }));
 }
 
