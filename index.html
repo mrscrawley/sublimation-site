@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;300;400;600&family=Geologica:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="preload" as="image" href="media/hero-float.jpg">
-<link rel="stylesheet" href="style.css?v=62">
+<link rel="stylesheet" href="style.css?v=63">
 </head>
 <body>
 
@@ -97,7 +97,6 @@
     <p class="lead">Ягоды и фрукты целиком, кусочками нужной фракции, слайсами и порошком. Формат подбираем под вашу линию.</p>
   </div>
   <div class="showcase" id="showcase">
-    <ol class="names" id="names"></ol>
     <div class="vitrine" id="vitrine">
       <div class="vimg">
         <div class="aura" id="aura"></div>
@@ -105,6 +104,11 @@
         <img class="fly b" id="flyB" alt="">
       </div>
       <div class="vmeta"><b id="vName">Малина</b><div class="chips" id="vChips"></div></div>
+    </div>
+    <div class="names-wrap" id="namesWrap">
+      <button class="vnav prev" type="button" id="vPrev" aria-label="Предыдущий вкус"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="names-vp"><ol class="names" id="names"></ol></div>
+      <button class="vnav next" type="button" id="vNext" aria-label="Следующий вкус"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
   </div>
 </section>
@@ -221,7 +225,7 @@
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="media/seq.js?v=16"></script>
 <script src="media/crack.js?v=1"></script>
-<script src="media/i18n.js?v=1"></script>
-<script src="app.js?v=57"></script>
+<script src="media/i18n.js?v=2"></script>
+<script src="app.js?v=58"></script>
 </body>
 </html>

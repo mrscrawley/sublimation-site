@@ -44,5 +44,5 @@ window.EN = {
 "Карта Липецкой области: производство в Ельце":"Map of the Lipetsk region: production in Yelets","Свернуть форму":"Collapse form","например, 200":"e.g. 200","Для какого продукта, требования к фракции":"Which product, size requirements",
 "Sublime - сублимированные фрукты и ягоды из Ельца":"Sublime - freeze-dried fruit and berries from Yelets",
 "Сублимация - единственный способ сушки, при котором вода покидает продукт, так и не став жидкостью.":"Freeze-drying is the only drying method in which water leaves the product without ever becoming liquid.",
-"образцы ":"samples"
+"образцы ":"samples","Предыдущий вкус":"Previous flavour","Следующий вкус":"Next flavour"
 };
