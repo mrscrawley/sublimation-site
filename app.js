@@ -43,7 +43,8 @@ if (!reduce) {
   gsap.from('.hero-foot', { opacity: 0, y: 24, duration: 1.2, ease: 'power3.out', delay: D + .6 });
   if (!LITE) gsap.from('.hero-media', { scale: 1.18, duration: 2.6, ease: 'power3.out', delay: D - .4 });
   /* видео стоит за страницей; «Принцип» наезжает на него, а оно тает целиком, без края */
-  gsap.to('.hero-media', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'center 55%', scrub: true } });
+  /* на телефоне видео закрывает вуаль .hero-veil, которая просто едет вместе со страницей, без скрипта */
+  if (!LITE) gsap.to('.hero-media', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'center 55%', scrub: true } });
   if (!LITE) gsap.to('.hero-title', { yPercent: -18, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 }
 
@@ -640,6 +641,6 @@ if (!reduce) {
   const kick = () => { if (v.paused) go(); };
   ['touchend', 'click'].forEach(e => addEventListener(e, kick, { passive: true }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
-  ScrollTrigger.create({ trigger: '.statement', start: 'center 50%', end: 'max', onToggle: s => { vis = !s.isActive; box.style.visibility = vis ? '' : 'hidden'; if (vis) go(); else { v.pause(); drop(); } } });
+  ScrollTrigger.create({ trigger: LITE ? '.hero' : '.statement', start: LITE ? '95% top' : 'center 50%', end: 'max', onToggle: s => { vis = !s.isActive; box.style.visibility = vis ? '' : 'hidden'; if (vis) go(); else { v.pause(); drop(); } } });
 })();
 })();

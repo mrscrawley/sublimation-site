@@ -396,3 +396,9 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
   .use-list li>.use-img{display:block;grid-column:3;grid-row:1/4;align-self:center;width:104px;height:104px;object-fit:contain}
   .use-list li::before{display:none}.use-list li.on b{color:inherit}
 }
+
+/* телефон: вуаль цвета фона. Начинается там, где видео уже почти белое, поэтому в покое не видна;
+   при прокрутке поднимается и закрывает видео. Ниже снова тает, когда видео уже выключено */
+.hero-veil{display:none}
+.lite .hero-veil{display:block;position:absolute;z-index:-1;pointer-events:none;left:0;right:0;top:36%;height:290%;
+  background:linear-gradient(180deg,rgba(var(--bg-rgb),0) 0,rgba(var(--bg-rgb),.06) 2.5%,rgba(var(--bg-rgb),.24) 5.5%,rgba(var(--bg-rgb),.52) 8.5%,rgba(var(--bg-rgb),.8) 11.5%,rgba(var(--bg-rgb),.95) 14%,var(--bg) 16.5%,var(--bg) 80%,rgba(var(--bg-rgb),0) 100%)}
