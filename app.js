@@ -452,7 +452,7 @@ if (!reduce) {
   {
   /* разлом по прокрутке: настоящий ролик в замедлении, кадры листаются скроллом */
   const B = BR, bc = document.getElementById('brk'), bx = bc.getContext('2d'), bf = [];
-  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; const im = new Image(); im.decoding = 'async'; im.src = B.src(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown < 0) bDraw(bLast); }; };
+  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; const im = new Image(); im.decoding = 'async'; if (i % 8) im.fetchPriority = 'low'; im.src = B.src(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown < 0) bDraw(bLast); }; };
   const bAll = () => [6, 3, 1].forEach((st, k) => setTimeout(() => { for (let i = 0; i < B.n; i += st) bload(i); }, 300 + k * 400));
   if (LITE) {
     /* телефон: ягода ломается один раз сама, когда доехала до середины экрана */

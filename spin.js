@@ -33,6 +33,13 @@ window.Spin = (() => {
     }
     next(() => loop(t));
   }
+  /* ролик забираем целиком и с высоким приоритетом, чтобы он не стоял в очереди за кадрами соседних секций */
+  const got = {}; let ctl = null;
+  const clip = k => {
+    if (got[k]) return Promise.resolve(got[k]);
+    if (ctl) ctl.abort(); ctl = new AbortController();
+    return fetch(`media/spin/${k}.mp4?v=3`, { priority: 'high', signal: ctl.signal }).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => got[k] = URL.createObjectURL(b));
+  };
   function start() {
     clearTimeout(wait); turn++; v.pause(); off();
     if (!seen || !key || lost) return;
@@ -40,10 +47,13 @@ window.Spin = (() => {
     /* ролик берём, только если на вкусе задержались: при быстром листании ничего не грузится.
        Первый кадр ролика = фото, поэтому подмена мгновенная; ждём, пока фото доедет до полного размера */
     wait = setTimeout(() => {
-      const u = `media/spin/${k}.mp4?v=3`; if (v.getAttribute('src') !== u) v.src = u; else v.currentTime = 0;
       const go = () => { if (t !== turn) return; const p = v.play(); (p || Promise.resolve()).then(() => next(() => loop(t))).catch(() => {}); };
-      const ready = () => { wait = setTimeout(go, Math.max(0, born + 1250 - performance.now())); };
-      if (v.readyState >= 3 && v.currentTime === 0) ready(); else v.addEventListener('canplay', ready, { once: true });
+      const ready = () => { if (t === turn) wait = setTimeout(go, Math.max(0, born + 1250 - performance.now())); };
+      clip(k).then(u => {
+        if (t !== turn) return;
+        if (v.src !== u) v.src = u; else v.currentTime = 0;
+        if (v.readyState >= 3 && !v.seeking) ready(); else v.addEventListener('canplay', ready, { once: true });
+      }).catch(() => {});
     }, 450);
   }
   new IntersectionObserver(e => { const s = e[e.length - 1].isIntersecting; if (s !== seen) { seen = s; start(); } }, { threshold: .35 }).observe(box);
