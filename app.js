@@ -451,6 +451,7 @@ if (!reduce) {
   const mtl = gsap.timeline({ scrollTrigger: { trigger: '.map', start: 'top 108%' } }).timeScale(1.5);
   mtl.fromTo('.m-reg', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut' })
      .from('.m-fill', { opacity: 0, duration: 1 }, .8)
+     .from('.m-riv', { opacity: 0, duration: 1, stagger: .08 }, 1.2)
      .from('.m-city', { opacity: 0, duration: .6 }, 1.6)
      .from('.m-el', { scale: 0, transformOrigin: '50% 50%', duration: .8, ease: 'back.out(2.5)' }, 1.8);
   gsap.from('.fact', { opacity: 0, y: 40, duration: 1, ease: 'power3.out', stagger: .12, scrollTrigger: { trigger: '.facts', start: 'top 85%' } });

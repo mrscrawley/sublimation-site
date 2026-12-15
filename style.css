@@ -213,6 +213,7 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .fact p{color:var(--ink);opacity:.75;max-width:30ch;font-size:16px}
 
 /* карта */
+.m-riv{fill:none;stroke:#e9a9bd;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .map{margin:0;position:relative;width:100%;max-width:min(560px,calc(72svh * 1.08))}
 .map svg{width:100%;height:auto;overflow:visible;display:block}
 .m-fill{fill:rgba(255,255,255,.45);stroke:none}
