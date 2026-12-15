@@ -84,7 +84,7 @@ const TOTAL = SEQ.n1 + SEQ.n2;
 const cv = document.getElementById('seq'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 const frames = new Array(TOTAL);
-const src = i => i < SEQ.n1 ? `${SEQDIR}a${String(i + 1).padStart(4, '0')}.webp?v=1` : `${SEQDIR}b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp?v=1`;
+const src = i => i < SEQ.n1 ? `${SEQDIR}a${String(i + 1).padStart(4, '0')}.webp?v=2` : `${SEQDIR}b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp?v=2`;
 function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return; const im = new Image(); im.decoding = 'async'; if (i % 8) im.fetchPriority = 'low'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i === lastDrawn || lastDrawn < 0) dirty = true; }; }
 /* сначала редкая сетка кадров, потом все подряд */
 if (!LITE) [8, 4, 2, 1].forEach((step, k) => setTimeout(() => { for (let i = 0; i < TOTAL; i += step) load(i); }, k * 500));
@@ -97,7 +97,7 @@ let pBox = null;
 function phoneBox() {
   if (pBox) return pBox;
   const c = document.querySelector('.copy'), top = c.offsetTop + Math.max(...[...c.querySelectorAll('.scene')].map(s => s.offsetHeight)) + 10;
-  return (pBox = { top, bot: document.querySelector('.rail').offsetTop - 14 });
+  return (pBox = { top, bot: document.querySelector('.hud').offsetTop - 12 });
 }
 addEventListener('resize', () => { pBox = null; dirty = true; if (LITE) placeStills(); });
 document.fonts && document.fonts.ready.then(() => { pBox = null; dirty = true; if (LITE) placeStills(); });
@@ -107,7 +107,7 @@ const stills = []; let stillZ = 1, stillBox = null;
 if (LITE) {
   cv.hidden = true;
   stillBox = document.createElement('div'); stillBox.className = 'stills'; cv.after(stillBox);
-  for (let i = 1; i <= 5; i++) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = `media/stages/s${i}.webp?v=3`; stillBox.appendChild(im); stills.push(im); }
+  for (let i = 1; i <= 5; i++) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = `media/stages/s${i}.webp?v=4`; stillBox.appendChild(im); stills.push(im); }
   stills[0].style.opacity = 1;
 }
 function placeStills() { const b = phoneBox(); stillBox.style.top = b.top + 'px'; stillBox.style.height = b.bot - b.top + 'px'; }
@@ -464,7 +464,7 @@ if (!reduce) {
 }
 
 /* структура: настоящий ролик разлома малины, разобранный на кадры */
-const BR = { src: i => `media/crackf/c${String(i + 1).padStart(4, '0')}.webp?v=2`, n: (window.BRK || {}).n || 0, first: 'media/crackf/first.webp?v=2', anim: 'media/crackf/anim.webp?v=2', hold: .12 };
+const BR = { src: i => `media/crackf/c${String(i + 1).padStart(4, '0')}.webp?v=3`, n: (window.BRK || {}).n || 0, first: 'media/crackf/first.webp?v=2', anim: 'media/crackf/anim.webp?v=2', hold: .12 };
 if (reduce) { const im = new Image(); im.alt = ''; im.src = BR.src(BR.n - 1); document.getElementById('brk').replaceWith(im); }
 if (!reduce) {
   {
@@ -671,6 +671,8 @@ if (!reduce) {
   const kick = () => { if (v.paused) go(); };
   ['touchend', 'click'].forEach(e => addEventListener(e, kick, { passive: true }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
-  ScrollTrigger.create({ trigger: LITE ? '.hero' : '.statement', start: LITE ? '95% top' : 'center 50%', end: 'max', onToggle: s => { vis = !s.isActive; box.style.visibility = vis ? '' : 'hidden'; if (vis) go(); else { v.pause(); drop(); } } });
+  /* вернуть ролик может только прокрутка к началу: в самом низу страницы ScrollTrigger тоже считает себя неактивным */
+  const show = on => { if (on === vis) return; vis = on; box.style.visibility = on ? '' : 'hidden'; if (on) go(); else { v.pause(); drop(); } };
+  ScrollTrigger.create({ trigger: LITE ? '.hero' : '.statement', start: LITE ? '95% top' : 'center 50%', end: 'max', onEnter: () => show(false), onLeaveBack: () => show(true), onRefresh: s => show(s.scroll() < s.start) });
 })();
 })();
