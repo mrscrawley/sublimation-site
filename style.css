@@ -362,3 +362,17 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
   .scroll-cue i,.atmo{animation:none}
   .scene{transition:none}
 }
+
+/* телефон: убираем то, что заставляет браузер перерисовывать весь экран при прокрутке */
+.hero-media .hero-anim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%}
+.lite body::after{display:none}
+.lite .atmo{animation:none}
+.lite .nav.solid{background:rgba(var(--bg-rgb),.94);-webkit-backdrop-filter:none;backdrop-filter:none}
+.lite .nav-cta,.lite .lang{background:rgba(var(--bg-rgb),.86);-webkit-backdrop-filter:none;backdrop-filter:none}
+.lite .chips span{background:rgba(255,255,255,.85);-webkit-backdrop-filter:none;backdrop-filter:none}
+.lite .rfq,.lite .rfq-done{background:rgba(255,255,255,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
+.lite .fly,.lite .fmt-ph img{filter:none}
+.lite .aura,.lite .st-media::before,.lite .formats::before{filter:none}
+.lite .fmt-ph img,.lite .st-inner{animation:none}
+.lite .process{height:460vh}
+@media (max-width:480px){.nav{gap:10px}.nav-r{gap:8px}.nav .logo{letter-spacing:.16em}.nav-cta{padding:10px 13px;letter-spacing:.1em}.lang span{padding:7px 7px 7px calc(7px + .1em);letter-spacing:.1em}}

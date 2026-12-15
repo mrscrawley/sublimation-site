@@ -2,6 +2,16 @@
 const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 gsap.registerPlugin(ScrollTrigger);
+/* телефон/планшет: лёгкий набор кадров, без тяжёлых эффектов (класс lite в стилях) */
+const LITE = matchMedia('(max-width:900px),(hover:none) and (pointer:coarse)').matches;
+document.documentElement.classList.toggle('lite', LITE);
+/* кадр распаковываем заранее в ImageBitmap, чтобы не делать этого во время прокрутки */
+function liteFrame(url, done) {
+  const o = { ok: false };
+  fetch(url).then(r => r.blob()).then(b => createImageBitmap(b)).then(b => { o.bmp = b; o.naturalWidth = b.width; o.naturalHeight = b.height; o.ok = true; done(); }).catch(() => {});
+  return o;
+}
+const whenNear = (el, margin, fn) => { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: margin }); io.observe(el); };
 
 /* плавная прокрутка */
 let lenis = null;
@@ -72,18 +82,18 @@ document.querySelectorAll('.reveal').forEach(h => {
 });
 
 /* ───── процесс ───── */
-const SEQ = window.SEQ || { n1: 0, n2: 0 };
+const SEQ = LITE ? { n1: 41, n2: 41 } : window.SEQ || { n1: 0, n2: 0 }, SEQDIR = LITE ? 'media/seqm/' : 'media/seqx/';
 const TOTAL = SEQ.n1 + SEQ.n2;
 const cv = document.getElementById('seq'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 const frames = new Array(TOTAL);
-const src = i => i < SEQ.n1 ? `media/seqx/a${String(i + 1).padStart(4, '0')}.webp` : `media/seqx/b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp`;
-function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return; const im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i === lastDrawn || lastDrawn < 0) dirty = true; }; }
+const src = i => i < SEQ.n1 ? `${SEQDIR}a${String(i + 1).padStart(4, '0')}.webp` : `${SEQDIR}b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp`;
+function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return; if (LITE) { frames[i] = liteFrame(src(i), () => { dirty = true; }); return; } const im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i === lastDrawn || lastDrawn < 0) dirty = true; }; }
 /* сначала редкая сетка кадров, потом все подряд */
 [8, 4, 2, 1].forEach((step, k) => setTimeout(() => { for (let i = 0; i < TOTAL; i += step) load(i); }, k * 500));
 
 let W = 0, H = 0, dirty = true, lastDrawn = -1;
-function size() { const d = Math.min(1.5, devicePixelRatio || 1); W = cv.width = Math.round(cv.clientWidth * d); H = cv.height = Math.round(cv.clientHeight * d); dirty = true; }
+function size() { const d = Math.min(1.5, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w === W && h === H) return; W = cv.width = w; H = cv.height = h; dirty = true; }
 addEventListener('resize', size); size();
 
 /* прокрутка → номер кадра: удержание A, заморозка, удержание B (откачка), сублимация, удержание C */
@@ -112,7 +122,7 @@ function draw(p) {
   }
   const w = Math.round(iw * r), h = Math.round(ih * r);
   /* фон кадров вырезан в прозрачность заранее: фрукты стоят прямо на странице, без маски и рамки */
-  ctx.drawImage(im, x, y, w, h);
+  ctx.drawImage(im.bmp || im, x, y, w, h);
 }
 
 /* камера: на сырье поднос издалека, к результату - ближе */
@@ -273,9 +283,13 @@ let target = 0, cur = 0, shown = -1;
   /* жест закончился (нет колеса/касания 140 мс) - сразу доводим, не ждём, пока затухнет инерция */
   let lastIn = 0, touching = false;
   const arm = () => { clearTimeout(idle); idle = setTimeout(() => { if (!touching) snap(); }, 140); };
-  addEventListener('wheel', () => { if (fromP == null) fromP = procST.progress; lastIn = performance.now(); if (!snapping) arm(); }, { passive: true });
-  addEventListener('touchstart', () => { touching = true; fromP = procST.progress; clearTimeout(idle); }, { passive: true });
-  addEventListener('touchend', () => { touching = false; arm(); }, { passive: true });
+  addEventListener('wheel', () => { byTouch = false; if (fromP == null) fromP = procST.progress; lastIn = performance.now(); if (!snapping) arm(); }, { passive: true });
+  let byTouch = false;
+  addEventListener('touchstart', () => { touching = true; byTouch = true; snapping = false; fromP = procST.progress; clearTimeout(idle); }, { passive: true });
+  const lift = () => { touching = false; arm(); };
+  addEventListener('touchend', lift, { passive: true }); addEventListener('touchcancel', lift, { passive: true });
+  /* на телефоне ждём, пока страница сама остановится: доводка не спорит с инерцией */
+  addEventListener('scroll', () => { if (byTouch && !touching && !snapping) arm(); }, { passive: true });
   addEventListener('keyup', arm);
   if (!lenis) addEventListener('scroll', () => { if (!snapping) arm(); }, { passive: true });
   rail.forEach((r, i) => { r.style.cursor = 'pointer'; r.addEventListener('click', () => toStop(i, 1.2)); });
@@ -302,7 +316,8 @@ const RANGE = [
   ['banana', 'Банан', ['1-5 мм', 'слайсы', 'порошок'], '#f6ebbf']
 ];
 /* предзагрузка вырезок */
-RANGE.forEach(([k]) => { const i = new Image(); i.src = `media/float/${k}.png`; });
+const preRange = () => RANGE.forEach(([k]) => { const i = new Image(); i.src = `media/float/${k}.webp`; });
+if (LITE) whenNear(document.getElementById('range'), '200% 0px', preRange); else preRange();
 const namesEl = document.getElementById('names'), vit = document.getElementById('vitrine'), showcase = document.getElementById('showcase');
 const N = RANGE.length, COPIES = 5, MID = N * 2;
 namesEl.innerHTML = Array.from({ length: N * COPIES }, (_, j) => `<li><button type="button" data-j="${j}"${j >= MID && j < MID + N ? '' : ' tabindex="-1" aria-hidden="true"'}>${RANGE[j % N][1]}</button></li>`).join('');
@@ -312,7 +327,7 @@ let vCur = -1, slot = MID, front = flyA, back = flyB, userTook = false;
 function show(i) {
   if (i === vCur) return; vCur = i;
   const [k, n, f, tone] = RANGE[i];
-  back.src = `media/float/${k}.png`; back.alt = `${n}, сублимированная`;
+  back.src = `media/float/${k}.webp`; back.alt = `${n}, сублимированная`;
   back.classList.add('on'); front.classList.remove('on'); [front, back] = [back, front];
   vit.style.setProperty('--tone', tone);
   document.getElementById('vName').textContent = n;
@@ -393,10 +408,11 @@ if (!reduce) {
 /* структура */
 if (!reduce) {
   /* разлом по прокрутке: настоящий ролик в замедлении, кадры листаются скроллом */
-  const B = window.BRK || { n: 0 }, bc = document.getElementById('brk'), bx = bc.getContext('2d'), bf = [];
-  const bsrc = i => `media/crackx/c${String(i + 1).padStart(4, '0')}.webp`;
-  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; const im = new Image(); im.decoding = 'async'; im.src = bsrc(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown < 0) bDraw(bLast); }; };
-  [6, 3, 1].forEach((st, k) => setTimeout(() => { for (let i = 0; i < B.n; i += st) bload(i); }, 300 + k * 400));
+  const B = LITE ? { n: 41 } : window.BRK || { n: 0 }, bc = document.getElementById('brk'), bx = bc.getContext('2d'), bf = [];
+  const bsrc = i => `media/${LITE ? 'crackm' : 'crackx'}/c${String(i + 1).padStart(4, '0')}.webp`;
+  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; if (LITE) { bf[i] = liteFrame(bsrc(i), () => { if (bShown < 0) bDraw(bLast); }); return; } const im = new Image(); im.decoding = 'async'; im.src = bsrc(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown < 0) bDraw(bLast); }; };
+  const bAll = () => [6, 3, 1].forEach((st, k) => setTimeout(() => { for (let i = 0; i < B.n; i += st) bload(i); }, 300 + k * 400));
+  if (LITE) whenNear(bc, '250% 0px', bAll); else bAll();
   let bShown = -1, bLast = 0;
   function bDraw(i) {
     bLast = i; let im = bf[i];
@@ -404,7 +420,7 @@ if (!reduce) {
     if (!im || !im.ok) return;
     const d = Math.min(1.5, devicePixelRatio || 1), W = Math.round(bc.clientWidth * d), H = Math.round(bc.clientHeight * d);
     if (bc.width !== W || bc.height !== H) { bc.width = W; bc.height = H; }
-    bx.clearRect(0, 0, W, H); bx.drawImage(im, 0, 0, W, H); bShown = i;
+    bx.clearRect(0, 0, W, H); bx.drawImage(im.bmp || im, 0, 0, W, H); bShown = i;
   }
   ScrollTrigger.create({ trigger: '.st-media', start: 'center 90%', end: 'center 30%', scrub: .5, onUpdate: s => {
     /* первые 25% — ягода целая, дальше хрупкий скол и половинки расходятся в темпе прокрутки */
@@ -563,14 +579,19 @@ if (!reduce) {
   if (lang === 'en') set('en');
 })();
 
-/* фоновое видео: iOS иногда не стартует autoplay (режим энергосбережения, медленная сеть) - запускаем вручную и по первому касанию */
+/* фоновое видео. В режиме энергосбережения iOS запрещает автозапуск видео - тогда показываем анимированную картинку.
+   Когда первый экран прокручен, движение останавливаем, чтобы не грузить телефон */
 (() => {
   const v = document.getElementById('heroVideo'); if (!v) return;
-  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
-  const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-  go(); v.addEventListener('loadeddata', go, { once: true });
-  const kick = () => { go(); if (!v.paused) ['touchstart', 'scroll', 'click'].forEach(e => removeEventListener(e, kick)); };
-  ['touchstart', 'scroll', 'click'].forEach(e => addEventListener(e, kick, { passive: true }));
+  const box = v.parentElement; let vis = true, anim = null;
+  v.muted = true; v.defaultMuted = true;
+  const drop = () => { if (anim) { anim.remove(); anim = null; } };
+  const fallback = () => { if (!LITE || reduce || anim || !vis) return; anim = new Image(); anim.className = 'hero-anim'; anim.alt = ''; anim.src = 'media/hero-anim.webp'; v.after(anim); };
+  const go = () => { if (!vis) return; const p = v.play(); if (p && p.then) p.then(drop, e => { if (e && e.name === 'NotAllowedError') fallback(); }); };
+  go();
+  const kick = () => { if (v.paused) go(); };
+  ['touchend', 'click'].forEach(e => addEventListener(e, kick, { passive: true }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
+  ScrollTrigger.create({ trigger: '.statement', start: 'center 50%', end: 'max', onToggle: s => { vis = !s.isActive; box.style.visibility = vis ? '' : 'hidden'; if (vis) go(); else { v.pause(); drop(); } } });
 })();
 })();
