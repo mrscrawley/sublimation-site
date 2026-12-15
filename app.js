@@ -528,7 +528,7 @@ if (!reduce) {
     document.title = l === 'en' ? tr(TITLE_RU) : TITLE_RU;
     buildStatement(l === 'en' ? tr(ST_RU) : ST_RU);
     apply(document.body);
-    btn.textContent = l === 'en' ? 'RU' : 'EN';
+    btn.classList.toggle('en', l === 'en'); btn.setAttribute('aria-checked', l === 'en');
     btn.setAttribute('aria-label', l === 'en' ? 'Русская версия' : 'English version');
     railEnds = null; dirty = true; ScrollTrigger.refresh(); dispatchEvent(new Event('resize'));
   }
