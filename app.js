@@ -85,7 +85,7 @@ const cv = document.getElementById('seq'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 const frames = new Array(TOTAL);
 const src = i => i < SEQ.n1 ? `${SEQDIR}a${String(i + 1).padStart(4, '0')}.webp?v=1` : `${SEQDIR}b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp?v=1`;
-function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return; const im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i === lastDrawn || lastDrawn < 0) dirty = true; }; }
+function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return; const im = new Image(); im.decoding = 'async'; if (i % 8) im.fetchPriority = 'low'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i === lastDrawn || lastDrawn < 0) dirty = true; }; }
 /* сначала редкая сетка кадров, потом все подряд */
 if (!LITE) [8, 4, 2, 1].forEach((step, k) => setTimeout(() => { for (let i = 0; i < TOTAL; i += step) load(i); }, k * 500));
 
@@ -107,7 +107,7 @@ const stills = []; let stillZ = 1, stillBox = null;
 if (LITE) {
   cv.hidden = true;
   stillBox = document.createElement('div'); stillBox.className = 'stills'; cv.after(stillBox);
-  for (let i = 1; i <= 5; i++) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = `media/stages/s${i}.webp?v=2`; stillBox.appendChild(im); stills.push(im); }
+  for (let i = 1; i <= 5; i++) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = `media/stages/s${i}.webp?v=3`; stillBox.appendChild(im); stills.push(im); }
   stills[0].style.opacity = 1;
 }
 function placeStills() { const b = phoneBox(); stillBox.style.top = b.top + 'px'; stillBox.style.height = b.bot - b.top + 'px'; }
@@ -343,7 +343,7 @@ const RANGE = [
   ['banana', 'Банан', ['1-5 мм', 'слайсы', 'порошок'], '#f6ebbf']
 ];
 /* предзагрузка вырезок */
-const preRange = () => RANGE.forEach(([k]) => { const i = new Image(); i.src = `media/float2/${k}.webp?v=2`; });
+const preRange = () => RANGE.forEach(([k]) => { const i = new Image(); i.src = `media/float2/${k}.webp?v=3`; });
 if (LITE) whenNear(document.getElementById('range'), '200% 0px', preRange); else preRange();
 const namesEl = document.getElementById('names'), vit = document.getElementById('vitrine'), showcase = document.getElementById('showcase');
 const N = RANGE.length, COPIES = 5, MID = N * 2;
@@ -354,7 +354,7 @@ let vCur = -1, slot = MID, front = flyA, back = flyB, userTook = false;
 function show(i) {
   if (i === vCur) return; vCur = i;
   const [k, n, f, tone] = RANGE[i];
-  back.src = `media/float2/${k}.webp?v=2`; back.alt = `${n}, сублимированная`;
+  back.src = `media/float2/${k}.webp?v=3`; back.alt = `${n}, сублимированная`;
   back.classList.add('on'); front.classList.remove('on'); [front, back] = [back, front];
   vit.style.setProperty('--tone', tone);
   if (window.Spin) Spin.show(k);

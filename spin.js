@@ -5,7 +5,7 @@ window.Spin = (() => {
   const vit = document.getElementById('vitrine'), box = vit && vit.querySelector('.vimg');
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, save = navigator.connection && navigator.connection.saveData;
   if (!box || calm || save || /[?&]foto/.test(location.search)) return null;
-  const cv = document.createElement('canvas'), S = 560; cv.width = cv.height = S; cv.className = 'spin';
+  const cv = document.createElement('canvas'), S = 736; cv.width = cv.height = S; cv.className = 'spin';
   const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
   if (!gl) return null;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
@@ -21,7 +21,7 @@ window.Spin = (() => {
   const v = document.createElement('video'); v.muted = v.defaultMuted = v.playsInline = v.loop = true; v.preload = 'auto';
   v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
   box.appendChild(cv); box.classList.add('spinnable');
-  let key = null, seen = false, wait = 0, turn = 0, lost = false;
+  let key = null, seen = false, wait = 0, turn = 0, lost = false, born = 0;
   cv.addEventListener('webglcontextlost', () => { lost = true; off(); });
   const off = () => { cv.classList.remove('on'); box.classList.remove('spinning'); };
   const next = v.requestVideoFrameCallback ? f => v.requestVideoFrameCallback(f) : f => requestAnimationFrame(f);
@@ -37,13 +37,16 @@ window.Spin = (() => {
     clearTimeout(wait); turn++; v.pause(); off();
     if (!seen || !key || lost) return;
     const t = turn, k = key;
-    /* ролик берём, только если на вкусе задержались: при быстром листании ничего не грузится */
+    /* ролик берём, только если на вкусе задержались: при быстром листании ничего не грузится.
+       Первый кадр ролика = фото, поэтому подмена мгновенная; ждём, пока фото доедет до полного размера */
     wait = setTimeout(() => {
-      const u = `media/spin/${k}.mp4?v=2`; if (v.getAttribute('src') !== u) v.src = u; else v.currentTime = 0;
-      const p = v.play(); (p || Promise.resolve()).then(() => next(() => loop(t))).catch(() => {});
-    }, 650);
+      const u = `media/spin/${k}.mp4?v=3`; if (v.getAttribute('src') !== u) v.src = u; else v.currentTime = 0;
+      const go = () => { if (t !== turn) return; const p = v.play(); (p || Promise.resolve()).then(() => next(() => loop(t))).catch(() => {}); };
+      const ready = () => { wait = setTimeout(go, Math.max(0, born + 1250 - performance.now())); };
+      if (v.readyState >= 3 && v.currentTime === 0) ready(); else v.addEventListener('canplay', ready, { once: true });
+    }, 450);
   }
   new IntersectionObserver(e => { const s = e[e.length - 1].isIntersecting; if (s !== seen) { seen = s; start(); } }, { threshold: .35 }).observe(box);
   document.addEventListener('visibilitychange', () => { if (document.hidden) v.pause(); else if (seen) start(); });
-  return { show(k) { key = k; start(); }, el: cv };
+  return { show(k) { key = k; born = performance.now(); start(); }, el: cv };
 })();
