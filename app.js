@@ -41,7 +41,7 @@ if (!reduce) {
     .to(ld, { yPercent: -100, duration: .9, ease: 'expo.inOut' }, 1.2);
   gsap.from('.hero-title .mask>span', { yPercent: 110, duration: 1.5, ease: 'expo.out', stagger: .14, delay: D });
   gsap.from('.hero-foot', { opacity: 0, y: 24, duration: 1.2, ease: 'power3.out', delay: D + .6 });
-  gsap.from('.hero-media', { scale: 1.18, duration: 2.6, ease: 'power3.out', delay: D - .4 });
+  if (!LITE) gsap.from('.hero-media', { scale: 1.18, duration: 2.6, ease: 'power3.out', delay: D - .4 });
   /* видео стоит за страницей; «Принцип» наезжает на него, а оно тает целиком, без края */
   gsap.to('.hero-media', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'center 55%', scrub: true } });
   if (!LITE) gsap.to('.hero-title', { yPercent: -18, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
@@ -620,14 +620,21 @@ if (!reduce) {
   if (lang === 'en') set('en');
 })();
 
-/* фоновое видео. В режиме энергосбережения iOS запрещает автозапуск видео - тогда показываем анимированную картинку.
+/* фоновое видео. В режиме энергосбережения iOS запрещает автозапуск видео - тогда показываем ролик как картинку.
    Когда первый экран прокручен, движение останавливаем, чтобы не грузить телефон */
 (() => {
   const v = document.getElementById('heroVideo'); if (!v) return;
   const box = v.parentElement; let vis = true, anim = null;
   v.muted = true; v.defaultMuted = true;
   const drop = () => { if (anim) { anim.remove(); anim = null; } };
-  const fallback = () => { if (!LITE || reduce || anim || !vis) return; anim = new Image(); anim.className = 'hero-anim'; anim.alt = ''; anim.src = 'media/hero-anim.webp'; v.after(anim); };
+  /* Safari умеет показывать mp4 как обычную картинку: тот же плавный ролик без разрешения на автозапуск.
+     Если и это не вышло - неподвижный кадр, который медленно плывёт средствами видеочипа */
+  const fallback = () => {
+    if (!LITE || reduce || anim || !vis) return;
+    const a = anim = new Image(); a.className = 'hero-anim'; a.alt = '';
+    a.onerror = () => { a.onerror = null; a.src = 'media/hero-60.jpg'; a.classList.add('still'); };
+    a.src = 'media/hero-p60.mp4?v=1'; v.after(a);
+  };
   const go = () => { if (!vis) return; const p = v.play(); if (p && p.then) p.then(drop, e => { if (e && e.name === 'NotAllowedError') fallback(); }); };
   go();
   const kick = () => { if (v.paused) go(); };
