@@ -30,7 +30,7 @@ window.EN = {
 "Фракции кусочков":"Piece sizes","Упаковка":"Packaging","вакуумные барьерные пакеты по 2,5 кг, в коробах":"2.5 kg vacuum barrier bags in cartons",
 "Хранение":"Storage","без холода, при температуре не выше +20 °C":"no cold chain, up to +20 °C","чистое помещение класса D, Елец":"Class D cleanroom, Yelets",
 "по запросу, с подбором формата под линию":"on request, with the format matched to your line",
-"Елец,":"Yelets,","Липецкая":"Lipetsk","область":"region","Воронеж":"Voronezh","Дон":"Don","Быстрая Сосна":"Bystraya Sosna","Липецк":"Lipetsk","Елец":"Yelets",
+"Елец,":"Yelets,","Липецкая":"Lipetsk","область":"region","Липецк":"Lipetsk","Елец":"Yelets",
 "52°37′ с. ш. · 38°30′ в. д.":"52°37′ N · 38°30′ E",
 "Собственный производственный комплекс в Ельце.":"Own production complex in Yelets.","В конце года запущено сублимационное производство.":"Freeze-drying line launched at the end of the year.",
 "Класс D":"Class D","Чистое помещение: сушка, первичная фасовка и упаковка в одном контуре.":"Cleanroom: drying, portioning and packing in one controlled zone.",
