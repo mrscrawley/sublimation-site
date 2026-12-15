@@ -230,7 +230,7 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .use-list li::before{content:"";position:absolute;inset:0 calc(var(--pad) * -1);background:linear-gradient(90deg,transparent,rgba(212,36,94,.06) 30%,rgba(212,36,94,.06) 70%,transparent);opacity:0;transition:opacity .5s}
 .use-list li:hover::before{opacity:1}
 .use-list li:hover b{color:var(--berry)}
-.use-img{position:absolute;right:13%;top:50%;height:135%;width:auto;aspect-ratio:1;object-fit:contain;pointer-events:none;opacity:0;transform:translateY(-50%) scale(.8) rotate(-6deg);transition:opacity .4s,transform .7s var(--ease);filter:drop-shadow(0 20px 24px rgba(110,20,45,.2))}
+.use-img{position:absolute;right:13%;top:50%;height:calc(100% - 18px);width:auto;aspect-ratio:1;object-fit:contain;pointer-events:none;opacity:0;transform:translateY(-50%) scale(.8) rotate(-6deg);transition:opacity .4s,transform .7s var(--ease);filter:drop-shadow(0 6px 8px rgba(110,20,45,.16))}
 .use-list li:hover .use-img{opacity:1;transform:translateY(-50%) scale(1) rotate(0)}
 @media (hover:none),(max-width:900px){.use-img{display:none}.use-list li{grid-template-columns:40px 1fr;gap:6px 14px}.use-d,.use-f{grid-column:2;text-align:left}}
 
