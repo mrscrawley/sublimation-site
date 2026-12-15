@@ -117,12 +117,11 @@ function showStill(i) {
   if (reduce || !n.animate) return done();
   n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-in-out' }).onfinish = done;
 }
-/* прокрутка → номер кадра: удержание A, заморозка, удержание B (откачка), сублимация, удержание C */
+/* прокрутка → номер кадра: от стадии к стадии без пауз, картинка трогается с первого же движения */
+const FR = [[.04, 0], [.40, SEQ.n1 - 1], [.66, SEQ.n1 + 33], [.84, TOTAL - 7], [.97, TOTAL - 1]];
 function frameAt(p) {
-  if (p < .12) return 0;
-  if (p < .42) return Math.round((p - .12) / .30 * (SEQ.n1 - 1));
-  if (p < .435) return SEQ.n1 - 1;
-  if (p < .85) return SEQ.n1 + Math.round((p - .435) / .415 * (SEQ.n2 - 1));
+  if (p <= FR[0][0]) return 0;
+  for (let i = 1; i < FR.length; i++) if (p <= FR[i][0]) return Math.round(lerp(FR[i - 1][1], FR[i][1], (p - FR[i - 1][0]) / (FR[i][0] - FR[i - 1][0])));
   return TOTAL - 1;
 }
 function draw(p) {
@@ -288,27 +287,45 @@ let target = 0, cur = 0, shown = -1, aim = null; /* aim - стадия, к ко�
     onEnter: () => setTimeout(() => { if (procST.progress < .03) hint.classList.add('on'); }, 1200) });
   const yAt = p => procST.start + (procST.end - procST.start) * p;
   const toStop = (i, d) => LITE ? scrollTo({ top: yAt((i + .5) / 5), behavior: 'smooth' }) : lenis ? lenis.scrollTo(yAt(STOPS[i]), { duration: d, easing: t => 1 - Math.pow(1 - t, 3), force: true }) : scrollTo({ top: yAt(STOPS[i]), behavior: 'smooth' });
-  let idle = null, snapping = false, fromP = null;
-  /* доводка по направлению жеста: чуть сдвинули вниз - едем к следующей стадии, вверх - к предыдущей */
-  const snap = () => {
-    const p = procST.progress, f = fromP; fromP = null;
-    if (snapping || reduce || p <= 0 || p >= 1) return;
-    if ((p < STOPS[0] && (f == null || f >= p)) || (p > STOPS[STOPS.length - 1] && (f == null || f <= p))) return; // у краёв даём выйти
+  let idle = null, snapping = false, snapT = 0, fromP = null, prevF = null, dir = 0, acc = 0;
+  /* к какой стадии ведёт жест: f - откуда начали, p - куда докрутили. Чуть вниз - следующая, чуть вверх - предыдущая */
+  const pick = (f, p) => {
     const d = f == null ? 0 : p - f;
     let k;
     if (Math.abs(d) < .004) { k = 0; STOPS.forEach((v, i) => { if (Math.abs(v - p) < Math.abs(STOPS[k] - p)) k = i; }); }
-    else if (d > 0) { k = STOPS.findIndex(v => v > f + .004); if (k < 0) return; const nx = STOPS.findIndex(v => v >= p); if (nx > k && p - STOPS[nx - 1] < (STOPS[nx] - p) * .5) k = nx - 1; else if (nx > k) k = nx; }
-    else { k = -1; STOPS.forEach((v, i) => { if (v < f - .004) k = i; }); if (k < 0) return; let pv = -1; STOPS.forEach((v, i) => { if (v <= p) pv = i; }); if (pv >= 0 && pv < k) k = (STOPS[pv + 1] - p < (p - STOPS[pv]) * .5) ? pv + 1 : pv; }
-    if (Math.abs(yAt(STOPS[k]) - scrollY) < 3) return;
-    snapping = true; target = aim = STOPS[k]; toStop(k, .85); setTimeout(() => { snapping = false; aim = null; target = procST.progress; }, 900);
+    else if (d > 0) { k = STOPS.findIndex(v => v > f + .004); if (k < 0) return -1; const nx = STOPS.findIndex(v => v >= p); if (nx > k && p - STOPS[nx - 1] < (STOPS[nx] - p) * .5) k = nx - 1; else if (nx > k) k = nx; else if (nx < 0) k = STOPS.length - 1; }
+    else { k = -1; STOPS.forEach((v, i) => { if (v < f - .004) k = i; }); if (k < 0) return -1; let pv = -1; STOPS.forEach((v, i) => { if (v <= p) pv = i; }); if (pv >= 0 && pv < k) k = (STOPS[pv + 1] - p < (p - STOPS[pv]) * .5) ? pv + 1 : pv; else if (pv < 0) k = 0; }
+    return k;
+  };
+  const along = (f, p) => f == null || !dir ? p : dir > 0 ? Math.max(p, f + .005) : Math.min(p, f - .005);
+  const free = () => { aim = null; target = procST.progress; };
+  const snap = () => {
+    const f = fromP, p0 = procST.progress, p = Math.abs(acc) > (procST.end - procST.start) * .006 ? along(f, p0) : p0; prevF = f; fromP = null; dir = 0; acc = 0;
+    if (snapping) return;
+    if (reduce || p0 <= 0 || p0 >= 1) return free();
+    if ((p < STOPS[0] && (f == null || f >= p)) || (p > STOPS[STOPS.length - 1] && (f == null || f <= p))) return free(); // у краёв даём выйти
+    const k = pick(f, p); if (k < 0) return free();
+    if (Math.abs(yAt(STOPS[k]) - scrollY) < 3) return free();
+    snapping = true; target = aim = STOPS[k]; toStop(k, .85); snapT = setTimeout(() => { snapping = false; free(); }, 900);
+  };
+  /* жест ещё идёт, а направление уже ясно: картинка сразу едет к стадии, на которой остановится страница */
+  const lead = e => {
+    const p0 = procST.progress; if (reduce || e.ctrlKey || p0 <= 0 || p0 >= 1 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    const range = procST.end - procST.start, dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1), nd = Math.sign(dy); if (!nd) return;
+    if (snapping) { clearTimeout(snapT); snapping = false; fromP = prevF; } // крутанули ещё раз, не дожидаясь конца доводки
+    if (dir && nd !== dir) { acc = 0; fromP = p0; }
+    const had = Math.abs(acc) > range * .006; dir = nd; acc += dy; if (Math.abs(acc) <= range * .006) return;
+    if (!had && aim != null && fromP === prevF) fromP = aim;
+    const p = along(fromP, clamp(((lenis ? lenis.targetScroll : scrollY) - procST.start) / range)), k = pick(fromP, p);
+    if (k >= 0) target = aim = STOPS[k];
   };
   if (!LITE) {
   /* жест закончился (нет колеса/касания 140 мс) - сразу доводим, не ждём, пока затухнет инерция */
-  let lastIn = 0, touching = false;
+  let touching = false;
   const arm = () => { clearTimeout(idle); idle = setTimeout(() => { if (!touching) snap(); }, 140); };
-  addEventListener('wheel', () => { byTouch = false; if (fromP == null) fromP = procST.progress; lastIn = performance.now(); if (!snapping) arm(); }, { passive: true });
+  addEventListener('wheel', e => { byTouch = false; if (fromP == null && !snapping) { fromP = procST.progress; prevF = null; } lead(e); arm(); }, { passive: true });
   let byTouch = false;
-  addEventListener('touchstart', () => { touching = true; byTouch = true; snapping = false; aim = null; fromP = procST.progress; clearTimeout(idle); }, { passive: true });
+  addEventListener('touchstart', () => { touching = true; byTouch = true; clearTimeout(snapT); snapping = false; dir = acc = 0; aim = null; fromP = procST.progress; clearTimeout(idle); }, { passive: true });
   const lift = () => { touching = false; arm(); };
   addEventListener('touchend', lift, { passive: true }); addEventListener('touchcancel', lift, { passive: true });
   /* на телефоне ждём, пока страница сама остановится: доводка не спорит с инерцией */
