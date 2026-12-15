@@ -312,7 +312,8 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .rfq-done{margin-top:clamp(10px,2vh,24px);padding:clamp(28px,4vw,48px);border-radius:28px;background:rgba(255,255,255,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 40px 90px -40px rgba(110,20,45,.35);display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;max-width:560px}
 .rfq-done b{font-family:var(--display);font-weight:300;text-transform:uppercase;font-size:clamp(40px,4vw,64px);line-height:.9;color:var(--berry)}
 .rfq-done p{color:var(--ink);opacity:.75}
-.burst{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:75;pointer-events:none}
+.burst-v{position:absolute;left:0;width:100%;overflow:hidden;z-index:75;pointer-events:none}.burst-v canvas{position:absolute;top:0;max-width:none}
+.puff{position:absolute;aspect-ratio:1;border-radius:50%;z-index:75;pointer-events:none;background:radial-gradient(closest-side,rgba(255,150,180,.8),rgba(255,170,195,0))}
 .rfq[hidden],.rfq-done[hidden],.btn[hidden]{display:none!important}
 .foot{padding:clamp(60px,9vw,120px) var(--pad) 28px;overflow:hidden}
 .foot-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-bottom:clamp(40px,6vw,80px);border-bottom:1px solid var(--line)}
