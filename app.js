@@ -670,6 +670,7 @@ if (!reduce) {
   go();
   const kick = () => { if (v.paused) go(); };
   ['touchend', 'click'].forEach(e => addEventListener(e, kick, { passive: true }));
+  v.addEventListener('canplay', kick); addEventListener('load', kick);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
   /* вернуть ролик может только прокрутка к началу: в самом низу страницы ScrollTrigger тоже считает себя неактивным */
   const show = on => { if (on === vis) return; vis = on; box.style.visibility = on ? '' : 'hidden'; if (on) go(); else { v.pause(); drop(); } };
