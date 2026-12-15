@@ -453,24 +453,28 @@ if (!reduce) {
   {
   /* разлом по прокрутке: настоящий ролик в замедлении, кадры листаются скроллом */
   const B = BR, bc = document.getElementById('brk'), bx = bc.getContext('2d'), bf = [];
-  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; const im = new Image(); im.decoding = 'async'; if (i % 8) im.fetchPriority = 'low'; im.src = B.src(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown < 0) bDraw(bLast); }; };
+  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; const im = new Image(); im.decoding = 'async'; im.fetchPriority = i % 11 ? 'low' : 'high'; im.src = B.src(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown !== bLast || Math.abs(i - bLast) < Math.abs(bReal - bLast)) bDraw(bLast); }; };
   const bAll = () => [6, 3, 1].forEach((st, k) => setTimeout(() => { for (let i = 0; i < B.n; i += st) bload(i); }, 300 + k * 400));
   if (LITE) {
     /* телефон: ягода ломается один раз сама, когда доехала до середины экрана */
     const im = new Image(); im.alt = ''; im.src = B.first; bc.after(im); bc.hidden = true;
     let url = null, seen = false;
     const play = () => { if (url && seen) { im.src = url; url = null; } };
-    whenNear(im, '150% 0px', () => fetch(B.anim).then(r => r.blob()).then(b => { url = URL.createObjectURL(b); play(); }).catch(() => {}));
+    whenNear(im, '350% 0px', () => fetch(B.anim).then(r => r.blob()).then(b => { url = URL.createObjectURL(b); play(); }).catch(() => {}));
     whenNear(im, '-35% 0px', () => { seen = true; play(); });
-  } else whenNear(bc, '300% 0px', bAll); /* кадры берём на подходе, чтобы не мешать первому экрану и процессу */
-  let bShown = -1, bLast = 0;
+  } else {
+    /* целая ягода и восемь опорных кадров грузятся сразу: даже при быстрой прокрутке место не пустует */
+    bload(0); setTimeout(() => { for (let i = 11; i < B.n; i += 11) bload(i); bload(B.n - 1); }, 600);
+    whenNear(bc, '300% 0px', bAll);
+  } /* кадры берём на подходе, чтобы не мешать первому экрану и процессу */
+  let bShown = -1, bLast = 0, bReal = 1e3; /* bReal - кадр, который на холсте на самом деле */
   function bDraw(i) {
     bLast = i; let im = bf[i];
-    if (!im || !im.ok) { for (let d = 1; d < 12; d++) { im = bf[i - d]; if (im && im.ok) break; im = bf[i + d]; if (im && im.ok) break; } }
+    if (!im || !im.ok) { for (let d = 1; d < B.n; d++) { im = bf[i - d]; if (im && im.ok) break; im = bf[i + d]; if (im && im.ok) break; } }
     if (!im || !im.ok) return;
     const d = Math.min(1.5, devicePixelRatio || 1), W = Math.round(bc.clientWidth * d), H = Math.round(bc.clientHeight * d);
     if (bc.width !== W || bc.height !== H) { bc.width = W; bc.height = H; }
-    bx.clearRect(0, 0, W, H); bx.drawImage(im.bmp || im, 0, 0, W, H); bShown = i;
+    bx.clearRect(0, 0, W, H); bx.drawImage(im.bmp || im, 0, 0, W, H); bShown = i; bReal = bf.indexOf(im);
   }
   if (!LITE) ScrollTrigger.create({ trigger: '.st-media', start: 'center 88%', end: 'center 44%', scrub: .5, onUpdate: s => {
     /* сначала ягода целая, дальше она крошится и половинки расходятся в темпе прокрутки */
