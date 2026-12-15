@@ -79,12 +79,12 @@ document.querySelectorAll('.reveal').forEach(h => {
 });
 
 /* ───── процесс ───── */
-const SEQ = window.SEQ || { n1: 0, n2: 0 }, SEQDIR = 'media/seqx/';
+const SEQ = window.SEQ || { n1: 0, n2: 0 }, SEQDIR = 'media/seqy/';
 const TOTAL = SEQ.n1 + SEQ.n2;
 const cv = document.getElementById('seq'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 const frames = new Array(TOTAL);
-const src = i => i < SEQ.n1 ? `${SEQDIR}a${String(i + 1).padStart(4, '0')}.webp?v=3` : `${SEQDIR}b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp?v=3`;
+const src = i => i < SEQ.n1 ? `${SEQDIR}a${String(i + 1).padStart(4, '0')}.webp?v=1` : `${SEQDIR}b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp?v=1`;
 function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return; const im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i === lastDrawn || lastDrawn < 0) dirty = true; }; }
 /* сначала редкая сетка кадров, потом все подряд */
 if (!LITE) [8, 4, 2, 1].forEach((step, k) => setTimeout(() => { for (let i = 0; i < TOTAL; i += step) load(i); }, k * 500));
@@ -107,7 +107,7 @@ const stills = []; let stillZ = 1, stillBox = null;
 if (LITE) {
   cv.hidden = true;
   stillBox = document.createElement('div'); stillBox.className = 'stills'; cv.after(stillBox);
-  for (let i = 1; i <= 5; i++) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = `media/stages/s${i}.webp?v=1`; stillBox.appendChild(im); stills.push(im); }
+  for (let i = 1; i <= 5; i++) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = `media/stages/s${i}.webp?v=2`; stillBox.appendChild(im); stills.push(im); }
   stills[0].style.opacity = 1;
 }
 function placeStills() { const b = phoneBox(); stillBox.style.top = b.top + 'px'; stillBox.style.height = b.bot - b.top + 'px'; }
@@ -138,9 +138,8 @@ function draw(p) {
     const k = W / cv.clientWidth, b = phoneBox(), m = 10 * k;
     r = Math.min((W - m * 2) / iw, (b.bot - b.top) * k / ih); x = (W - iw * r) / 2; y = (b.top + b.bot) / 2 * k - ih * r / 2;
   } else {
-    /* широкий экран: облако над текстом стадий, левее приборов */
-    const h0 = Math.min(H * .6, W * .36);
-    r = (h0 / ih) * zoom; x = W * (.6 + cam.x) - iw * r / 2; y = H * (.83 + cam.y) - ih * r;
+    /* широкий экран: облако справа от текста стадий, над шкалой */
+    r = Math.min(W * .6, H * 1.2) / iw * zoom; x = W * (.655 + cam.x) - iw * r / 2; y = H * (.545 + cam.y) - ih * r / 2;
   }
   const w = Math.round(iw * r), h = Math.round(ih * r);
   /* фон кадров вырезан в прозрачность заранее: фрукты стоят прямо на странице, без маски и рамки */

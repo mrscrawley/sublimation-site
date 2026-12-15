@@ -83,7 +83,7 @@ a:focus-visible{outline:1px solid rgba(212,36,94,.5);outline-offset:6px;border-r
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 #seq{position:absolute;inset:0;width:100%;height:100%}
 .stage-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 50% 58%,var(--light,transparent),transparent 75%)}
-.stage-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--bg-rgb),.7) 0%,rgba(var(--bg-rgb),0) 30%,rgba(var(--bg-rgb),0) 70%,rgba(var(--bg-rgb),.35) 100%)}
+.stage-shade{display:none}
 .copy{position:absolute;left:var(--pad);top:clamp(88px,14vh,120px);width:min(36vw,580px);height:0}
 .scene{position:absolute;inset:0 0 auto 0;display:flex;flex-direction:column;gap:clamp(8px,1.8vh,16px);pointer-events:none}
 html:not(.js-scenes) .scene:not(.on){opacity:0}
