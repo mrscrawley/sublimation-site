@@ -1,5 +1,6 @@
 /* английская версия: словарь фраз страницы */
 window.EN = {
+"ТТ-Фудпак":"TT-Foodpack",
 "Процесс":"Process","Ассортимент":"Range","Производство":"Facility","Запросить":"Request","образцы":"samples","Образцы":"Samples",
 "Лёд уходит":"Ice leaves","Вкус":"Taste","остаётся":"remains",
 "Сублимированные фрукты и ягоды для пищевых производств: целые, кусочки, слайсы и порошок. Сушим, фасуем и упаковываем в чистом помещении в Ельце.":"Freeze-dried fruit and berries for food manufacturers: whole, pieces, slices and powder. Dried, portioned and packed in a cleanroom in Yelets, Russia.",
@@ -36,13 +37,13 @@ window.EN = {
 "Класс D":"Class D","Чистое помещение: сушка, первичная фасовка и упаковка в одном контуре.":"Cleanroom: drying, portioning and packing in one controlled zone.",
 "Фрукты и ягоды. Линия рассчитана и на грибы, мясо и рыбу.":"Fruit and berries. The line also handles mushrooms, meat and fish.",
 "Пришлём":"We’ll send","Оставить заявку":"Request samples","Заявка на образцы":"Sample request","Компания":"Company","Укажите компанию":"Enter your company","Контактное лицо":"Contact person","Телефон или e-mail":"Phone or e-mail","Оставьте телефон или почту":"Leave a phone or e-mail","Объём в месяц, кг":"Monthly volume, kg","Что интересует":"Interested in","Формат":"Format","Комментарий":"Comment","Ответим и согласуем образцы":"We’ll reply and agree on samples","Отправить заявку":"Send request","Заявка принята":"Request received","Спасибо! Свяжемся с вами, чтобы уточнить объёмы и отправить образцы.":"Thank you! We’ll be in touch to confirm volumes and send samples.",
-"Елец, Липецкая область":"Yelets, Lipetsk region","Разделы":"Sections","© 2026 Sublime · концепт сайта":"© 2026 Sublime · website concept","Изображения сгенерированы":"Images are AI-generated",
+"Елец, Липецкая область":"Yelets, Lipetsk region","Разделы":"Sections","© 2026 ТТ-Фудпак · концепт сайта":"© 2026 TT-Foodpack · website concept","Изображения сгенерированы":"Images are AI-generated",
 "Поддон с фруктами и ягодами в камере сублимации: вид меняется по стадиям процесса":"Tray of fruit and berries in a freeze-drying chamber, changing stage by stage",
 "Фазовая диаграмма воды с траекторией партии":"Phase diagram of water with the batch path",
 "Сублимированная малина ломается пополам: внутри сухая пористая структура":"Freeze-dried raspberry snapping in half: dry porous structure inside",
 "Целые сублимированные ягоды клубники":"Whole freeze-dried strawberries","Слайсы сублимированной клубники":"Freeze-dried strawberry slices","Кусочки сублимированной клубники":"Freeze-dried strawberry pieces","Порошок сублимированной клубники":"Freeze-dried strawberry powder",
 "Карта Липецкой области: производство в Ельце":"Map of the Lipetsk region: production in Yelets","Свернуть форму":"Collapse form","например, 200":"e.g. 200","Для какого продукта, требования к фракции":"Which product, size requirements",
-"Sublime - сублимированные фрукты и ягоды из Ельца":"Sublime - freeze-dried fruit and berries from Yelets",
+"ТТ-Фудпак - сублимированные фрукты и ягоды из Ельца":"TT-Foodpack - freeze-dried fruit and berries from Yelets",
 "Сублимация - единственный способ сушки, при котором вода покидает продукт, так и не став жидкостью.":"Freeze-drying is the only drying method in which water leaves the product without ever becoming liquid.",
 "образцы ":"samples","Предыдущий вкус":"Previous flavour","Следующий вкус":"Next flavour"
 };
