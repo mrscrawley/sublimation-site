@@ -7,6 +7,35 @@ const LITE = matchMedia('(max-width:900px),(hover:none) and (pointer:coarse)').m
 document.documentElement.classList.toggle('lite', LITE);
 const whenNear = (el, margin, fn) => { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: margin }); io.observe(el); };
 
+/* очередь загрузки. На медленном интернете всё сразу мешает друг другу, поэтому: сперва видео первого экрана,
+   затем опорные кадры, а раздел, к которому подошли, обгоняет остальных */
+const Q = (() => {
+  const jobs = [], boost = {}, v = document.getElementById('heroVideo'), t0 = performance.now(); let live = 0, open = false, top = 0, avg = 0;
+  const away = () => scrollY > innerHeight * .35;
+  /* хватает ли видео запаса, чтобы идти без остановок */
+  const fed = () => { if (!v || !v.duration) return false; const b = v.buffered; for (let i = 0; i < b.length; i++) if (b.start(i) <= v.currentTime + .1 && (b.end(i) - v.currentTime > 4 || b.end(i) > v.duration - .5)) return true; return false; };
+  const net = navigator.connection || {}, slow = () => net.saveData || net.downlink < 4 || avg > 350;
+  /* видео уже целиком здесь */
+  const whole = () => !!(v && v.duration && v.buffered.length && v.buffered.end(v.buffered.length - 1) > v.duration - .5);
+  const pump = () => {
+    const ok = fed() || away(), late = !v || v.error || !v.buffered.length && performance.now() - t0 > 9000; /* видео не грузится вовсе (энергосбережение) */
+    if (!open) { if (!(ok || performance.now() - t0 > 9000)) return; open = true; }
+    /* пока видео догружается по медленной сети, берём по одному файлу и только при запасе */
+    const max = !(whole() || away()) && (!avg || slow()) ? (ok || late ? 1 : 0) : avg > 700 ? 3 : 8;
+    while (live < max && jobs.length) {
+      let k = 0; for (let i = 1; i < jobs.length; i++) if (jobs[i].p - (boost[jobs[i].g] || 0) < jobs[k].p - (boost[jobs[k].g] || 0)) k = i;
+      if (!avg && live && jobs[k].p >= .5) break; /* сперва по первым файлам узнаём скорость */
+      const j = jobs.splice(k, 1)[0], im = j.run(); if (!im || im.complete) continue;
+      const t = performance.now(); let end = false; live++;
+      const fin = () => { if (end) return; end = true; live--; const d = performance.now() - t; avg = avg ? avg * .8 + d * .2 : d; pump(); };
+      im.addEventListener('load', fin); im.addEventListener('error', fin);
+    }
+  };
+  setInterval(() => { if (jobs.length) pump(); }, 300);
+  addEventListener('scroll', () => { if (!open && away()) pump(); }, { passive: true });
+  return { slow, fed, add(g, p, run) { jobs.push({ g, p, run }); if (open) pump(); }, near(g, el, m) { whenNear(el, m, () => { boost[g] = top += 100; pump(); }); } };
+})();
+
 /* плавная прокрутка */
 let lenis = null;
 if (!reduce && !LITE && window.Lenis) {
@@ -85,9 +114,22 @@ const cv = document.getElementById('seq'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 const frames = new Array(TOTAL);
 const src = i => i < SEQ.n1 ? `${SEQDIR}a${String(i + 1).padStart(4, '0')}.webp?v=2` : `${SEQDIR}b${String(i - SEQ.n1 + 1).padStart(4, '0')}.webp?v=2`;
-function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return; const im = new Image(); im.decoding = 'async'; if (i % 8) im.fetchPriority = 'low'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i === lastDrawn || lastDrawn < 0) dirty = true; }; }
-/* сначала редкая сетка кадров, потом все подряд */
-if (!LITE) [8, 4, 2, 1].forEach((step, k) => setTimeout(() => { for (let i = 0; i < TOTAL; i += step) load(i); }, k * 500));
+let onCv = -1; /* кадр, который на холсте на самом деле */
+/* медленная сеть: движение между стадиями идёт по лёгким кадрам (в 2,5 раза меньше), сами стадии - в полном качестве.
+   Как только догрузится плотная сетка полных кадров, лёгкие больше не нужны */
+const lows = []; let lowN = 0, evens = 0;
+const HELD = new Set([0, SEQ.n1 - 1, SEQ.n1 + 33, TOTAL - 7, TOTAL - 1]);
+function loadLow(i) { if (!Q.slow() || lows[i] || frames[i] && frames[i].ok && !HELD.has(i)) return null; const im = new Image(); im.decoding = 'async'; im.src = src(i).replace('seqz/', 'seql/').replace(/v=\d+/, 'v=1'); lows[i] = im; im.onload = () => { im.ok = true; lowN++; if (Math.abs(i - lastDrawn) < 8) dirty = true; }; return im; }
+const near = (a, i, m) => { for (let d = 0; d < m; d++) { let x = a[i - d]; if (x && x.ok) return x; x = a[i + d]; if (x && x.ok) return x; } return null; };
+function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return null; const im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i % 2 === 0) evens++; if (lastDrawn < 0 || Math.abs(i - lastDrawn) < Math.abs(onCv - lastDrawn)) dirty = true; }; return im; }
+/* первый кадр, затем кадры самих стадий, затем всё более густая сетка между ними */
+if (!LITE && TOTAL) {
+  Q.add('proc', -1, () => load(0));
+  [SEQ.n1 - 1, SEQ.n1 + 33, TOTAL - 7, TOTAL - 1].forEach(i => Q.add('proc', 0, () => load(i)));
+  [[16, .5], [8, .6], [4, .7], [2, .8]].forEach(([st, p]) => { for (let i = 0; i < TOTAL; i += st) Q.add('proc', p, () => loadLow(i)); });
+  [[8, 1], [4, 2], [2, 5], [1, 7]].forEach(([st, p]) => { for (let i = 0; i < TOTAL; i += st) Q.add('proc', p, () => load(i)); });
+  Q.near('proc', document.getElementById('process'), '60% 0px');
+}
 
 let W = 0, H = 0, dirty = true, lastDrawn = -1;
 function size() { if (LITE) return; const d = Math.min(1.5, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w === W && h === H) return; W = cv.width = w; H = cv.height = h; dirty = true; }
@@ -107,7 +149,8 @@ const stills = []; let stillZ = 1, stillBox = null;
 if (LITE) {
   cv.hidden = true;
   stillBox = document.createElement('div'); stillBox.className = 'stills'; cv.after(stillBox);
-  for (let i = 1; i <= 5; i++) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = `media/stages/s${i}.webp?v=4`; stillBox.appendChild(im); stills.push(im); }
+  for (let i = 1; i <= 5; i++) { const im = new Image(); im.alt = ''; im.decoding = 'async'; const go = () => { im.src = `media/stages/s${i}.webp?v=4`; return im; }; if (i === 1) go(); else Q.add('proc', i, go); stillBox.appendChild(im); stills.push(im); }
+  Q.near('proc', document.getElementById('process'), '100% 0px');
   stills[0].style.opacity = 1;
 }
 function placeStills() { const b = phoneBox(); stillBox.style.top = b.top + 'px'; stillBox.style.height = b.bot - b.top + 'px'; }
@@ -126,10 +169,11 @@ function frameAt(p) {
 }
 function draw(p) {
   let i = frameAt(p), im = frames[i];
-  if (!im || !im.ok) { for (let d = 1; d < 24 && !(im && im.ok); d++) { im = frames[i - d]; if (im && im.ok) break; im = frames[i + d]; } }
+  if (lowN > 7 && evens < TOTAL / 2 && !(HELD.has(i) && im && im.ok)) im = near(lows, i, 9) || im;
+  if (!im || !im.ok) im = near(frames, i, TOTAL);
   if (!im || !im.ok) return;
-  lastDrawn = i;
-  const iw = im.naturalWidth, ih = im.naturalHeight, cam = camAt(p), zoom = cam.z;
+  lastDrawn = i; onCv = frames.indexOf(im);
+  const iw = 1440, ih = 701, cam = camAt(p), zoom = cam.z;
   ctx.clearRect(0, 0, W, H);
   let r, x, y;
   if (H > W) {
@@ -363,7 +407,8 @@ const RANGE = [
   ['banana', 'Банан', ['1-5 мм', 'слайсы', 'порошок'], '#f6ebbf']
 ];
 /* предзагрузка вырезок */
-const preRange = () => RANGE.forEach(([k]) => { const i = new Image(); i.src = `media/float2/${k}.webp?v=3`; });
+const preRange = () => RANGE.forEach(([k]) => Q.add('range', 4, () => { const i = new Image(); i.src = `media/float2/${k}.webp?v=3`; return i; }));
+Q.near('range', document.getElementById('range'), '60% 0px');
 if (LITE) whenNear(document.getElementById('range'), '200% 0px', preRange); else preRange();
 const namesEl = document.getElementById('names'), vit = document.getElementById('vitrine'), showcase = document.getElementById('showcase');
 const N = RANGE.length, COPIES = 5, MID = N * 2;
@@ -470,8 +515,8 @@ if (!reduce) {
   {
   /* разлом по прокрутке: настоящий ролик в замедлении, кадры листаются скроллом */
   const B = BR, bc = document.getElementById('brk'), bx = bc.getContext('2d'), bf = [];
-  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return; const im = new Image(); im.decoding = 'async'; im.fetchPriority = i % 11 ? 'low' : 'high'; im.src = B.src(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown !== bLast || Math.abs(i - bLast) < Math.abs(bReal - bLast)) bDraw(bLast); }; };
-  const bAll = () => [6, 3, 1].forEach((st, k) => setTimeout(() => { for (let i = 0; i < B.n; i += st) bload(i); }, 300 + k * 400));
+  const bload = i => { if (bf[i] || i < 0 || i >= B.n) return null; const im = new Image(); im.decoding = 'async'; im.src = B.src(i); bf[i] = im; im.onload = () => { im.ok = true; if (bShown !== bLast || Math.abs(i - bLast) < Math.abs(bReal - bLast)) bDraw(bLast); }; return im; };
+  const bAll = () => [[6, 6], [3, 6.5], [1, 8]].forEach(([st, p]) => { for (let i = 0; i < B.n; i += st) Q.add('brk', p, () => bload(i)); });
   if (LITE) {
     /* телефон: ягода ломается один раз сама, когда доехала до середины экрана */
     const im = new Image(); im.alt = ''; im.src = B.first; bc.after(im); bc.hidden = true;
@@ -480,8 +525,9 @@ if (!reduce) {
     whenNear(im, '350% 0px', () => fetch(B.anim).then(r => r.blob()).then(b => { url = URL.createObjectURL(b); play(); }).catch(() => {}));
     whenNear(im, '-35% 0px', () => { seen = true; play(); });
   } else {
-    /* целая ягода и восемь опорных кадров грузятся сразу: даже при быстрой прокрутке место не пустует */
-    bload(0); setTimeout(() => { for (let i = 11; i < B.n; i += 11) bload(i); bload(B.n - 1); }, 600);
+    /* целая ягода и опорные кадры идут раньше остальных: даже при быстрой прокрутке место не пустует */
+    [0, B.n - 1, 11, 22, 33, 44, 55, 66, 77].forEach(i => Q.add('brk', 3, () => bload(i)));
+    Q.near('brk', bc, '80% 0px');
     whenNear(bc, '300% 0px', bAll);
   } /* кадры берём на подходе, чтобы не мешать первому экрану и процессу */
   let bShown = -1, bLast = 0, bReal = 1e3; /* bReal - кадр, который на холсте на самом деле */
@@ -643,7 +689,10 @@ if (!reduce) {
   };
   const go = () => { if (!vis) return; const p = v.play(); if (p && p.then) p.then(drop, e => { if (e && e.name === 'NotAllowedError') fallback(); }); };
   go();
-  const kick = () => { if (v.paused) go(); };
+  /* видео не успевает грузиться: одна пауза, пока не накопится запас, вместо десятков мелких остановок */
+  let hold = 0;
+  v.addEventListener('waiting', () => { if (hold || !vis || v.seeking || Q.fed()) return; v.pause(); const t = performance.now(); hold = setInterval(() => { if (vis && !Q.fed() && performance.now() - t < 8000) return; clearInterval(hold); hold = 0; go(); }, 200); });
+  const kick = () => { if (v.paused && !hold) go(); };
   ['touchend', 'click'].forEach(e => addEventListener(e, kick, { passive: true }));
   v.addEventListener('canplay', kick); addEventListener('load', kick);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
@@ -652,3 +701,6 @@ if (!reduce) {
   ScrollTrigger.create({ trigger: LITE ? '.hero' : '.statement', start: LITE ? '95% top' : 'center 50%', end: 'max', onEnter: () => show(false), onLeaveBack: () => show(true), onRefresh: s => show(s.scroll() < s.start) });
 })();
 })();
+
+/* повторный заход: картинки и ролики берутся с устройства, а не из сети (sw.js) */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw/.test(location.search))) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -11,7 +11,8 @@ window.Spin = (() => {
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D t;void main(){float a=texture2D(t,vec2(u.x,.5+u.y*.5)).r;a=clamp((a-.04)/.92,0.,1.);vec3 c=texture2D(t,vec2(u.x,u.y*.5)).rgb;gl_FragColor=vec4(c*a,a);}'));
+  /* цвет и маска соседствуют в кадре, на стыке сжатие подмешивает одно в другое - самый край гасим, иначе видна линия */
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D t;void main(){float a=texture2D(t,vec2(u.x,.5+u.y*.5)).r;a=clamp((a-.04)/.92,0.,1.);vec2 e=min(u,1.-u);a*=smoothstep(.004,.014,min(e.x,e.y));vec3 c=texture2D(t,vec2(u.x,u.y*.5)).rgb;gl_FragColor=vec4(c*a,a);}'));
   gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
   gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
