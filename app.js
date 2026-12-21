@@ -207,8 +207,8 @@ function sample(p) {
   return { T: lerp(a[1], b[1], t), P: Math.pow(10, lerp(Math.log10(a[2]), Math.log10(b[2]), t)), M: lerp(a[3], b[3], t) };
 }
 const sceneAt = p => p < .12 ? 0 : p < .50 ? 1 : p < .84 ? 2 : 3;
-/* какие приборы видны на стадии: сырьё - никаких, заморозка - температура, сублимация - все, результат - температура и влага */
-const GAUGES = [[], ['gT'], ['gT', 'gM', 'gP'], ['gT', 'gM']];
+/* какие приборы видны на стадии: сырьё - никаких, заморозка - температура, сублимация - температура, результат - температура и влага */
+const GAUGES = [[], ['gT'], ['gT'], ['gT', 'gM']];
 
 /* фазовая диаграмма */
 const pd = document.getElementById('pd') || document.createElementNS('http://www.w3.org/2000/svg', 'svg'), NS = 'http://www.w3.org/2000/svg';
