@@ -118,14 +118,14 @@ let onCv = -1; /* кадр, который на холсте на самом д�
 /* медленная сеть: движение между стадиями идёт по лёгким кадрам (в 2,5 раза меньше), сами стадии - в полном качестве.
    Как только догрузится плотная сетка полных кадров, лёгкие больше не нужны */
 const lows = []; let lowN = 0, evens = 0;
-const HELD = new Set([0, SEQ.n1 - 1, SEQ.n1 + 33, TOTAL - 7, TOTAL - 1]);
+const HELD = new Set([0, SEQ.n1 - 1, TOTAL - 7, TOTAL - 1]);
 function loadLow(i) { if (!Q.slow() || lows[i] || frames[i] && frames[i].ok && !HELD.has(i)) return null; const im = new Image(); im.decoding = 'async'; im.src = src(i).replace('seqz/', 'seql/').replace(/v=\d+/, 'v=1'); lows[i] = im; im.onload = () => { im.ok = true; lowN++; if (Math.abs(i - lastDrawn) < 8) dirty = true; }; return im; }
 const near = (a, i, m) => { for (let d = 0; d < m; d++) { let x = a[i - d]; if (x && x.ok) return x; x = a[i + d]; if (x && x.ok) return x; } return null; };
 function load(i) { if (frames[i] || i < 0 || i >= TOTAL) return null; const im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im; im.onload = () => { im.ok = true; if (i % 2 === 0) evens++; if (lastDrawn < 0 || Math.abs(i - lastDrawn) < Math.abs(onCv - lastDrawn)) dirty = true; }; return im; }
 /* первый кадр, затем кадры самих стадий, затем всё более густая сетка между ними */
 if (!LITE && TOTAL) {
   Q.add('proc', -1, () => load(0));
-  [SEQ.n1 - 1, SEQ.n1 + 33, TOTAL - 7, TOTAL - 1].forEach(i => Q.add('proc', 0, () => load(i)));
+  [SEQ.n1 - 1, TOTAL - 7, TOTAL - 1].forEach(i => Q.add('proc', 0, () => load(i)));
   [[16, .5], [8, .6], [4, .7], [2, .8]].forEach(([st, p]) => { for (let i = 0; i < TOTAL; i += st) Q.add('proc', p, () => loadLow(i)); });
   [[8, 1], [4, 2], [2, 5], [1, 7]].forEach(([st, p]) => { for (let i = 0; i < TOTAL; i += st) Q.add('proc', p, () => load(i)); });
   Q.near('proc', document.getElementById('process'), '60% 0px');
@@ -149,7 +149,7 @@ const stills = []; let stillZ = 1, stillBox = null;
 if (LITE) {
   cv.hidden = true;
   stillBox = document.createElement('div'); stillBox.className = 'stills'; cv.after(stillBox);
-  for (let i = 1; i <= 5; i++) { const im = new Image(); im.alt = ''; im.decoding = 'async'; const go = () => { im.src = `media/stages/s${i}.webp?v=4`; return im; }; if (i === 1) go(); else Q.add('proc', i, go); stillBox.appendChild(im); stills.push(im); }
+  for (const [n, i] of [1, 2, 4, 5].entries()) { const im = new Image(); im.alt = ''; im.decoding = 'async'; const go = () => { im.src = `media/stages/s${i}.webp?v=4`; return im; }; if (i === 1) go(); else Q.add('proc', n, go); stillBox.appendChild(im); stills.push(im); }
   Q.near('proc', document.getElementById('process'), '100% 0px');
   stills[0].style.opacity = 1;
 }
@@ -161,7 +161,7 @@ function showStill(i) {
   n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-in-out' }).onfinish = done;
 }
 /* прокрутка → номер кадра: от стадии к стадии без пауз, картинка трогается с первого же движения */
-const FR = [[.04, 0], [.40, SEQ.n1 - 1], [.66, SEQ.n1 + 33], [.84, TOTAL - 7], [.97, TOTAL - 1]];
+const FR = [[.04, 0], [.42, SEQ.n1 - 1], [.76, TOTAL - 7], [.97, TOTAL - 1]];
 function frameAt(p) {
   if (p <= FR[0][0]) return 0;
   for (let i = 1; i < FR.length; i++) if (p <= FR[i][0]) return Math.round(lerp(FR[i - 1][1], FR[i][1], (p - FR[i - 1][0]) / (FR[i][0] - FR[i - 1][0])));
@@ -196,17 +196,19 @@ function camAt(p) {
   const a = CAM[i], b = CAM[i + 1], t = clamp((p - a[0]) / (b[0] - a[0])), e = t * t * (3 - 2 * t);
   return { z: lerp(a[1], b[1], e), x: lerp(a[2], b[2], e), y: lerp(a[3], b[3], e) };
 }
-/* свет стадий: тёплый, иней, приглушённый вакуум, тёплый, розовый */
-const LIGHT = [[255, 222, 200, .55], [255, 255, 255, .85], [120, 96, 104, .10], [255, 214, 180, .5], [255, 200, 214, .55]];
+/* свет стадий: тёплый, иней, тёплый, розовый */
+const LIGHT = [[255, 222, 200, .55], [255, 255, 255, .85], [255, 214, 180, .5], [255, 200, 214, .55]];
 
 /* ключевые точки цикла: p, T °C, P мбар, влага % */
-const K = [[0, 4, 1013, 87], [.14, 4, 1013, 87], [.30, -40, 1013, 87], [.46, -40, 1013, 87], [.56, -30, .3, 60], [.72, -30, .3, 25], [.78, 35, .03, 8], [.88, 35, .03, 5], [.92, 20, 1013, 5], [1, 20, 1013, 5]];
+const K = [[0, 4, 1013, 87], [.12, 4, 1013, 87], [.34, -40, 1013, 87], [.48, -40, 1013, 87], [.56, -20, .3, 60], [.74, 45, .3, 6], [.82, 45, .3, 6], [.92, 20, 1013, 5], [1, 20, 1013, 5]];
 function sample(p) {
   let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++;
   const a = K[i], b = K[i + 1], t = clamp((p - a[0]) / (b[0] - a[0] || 1));
   return { T: lerp(a[1], b[1], t), P: Math.pow(10, lerp(Math.log10(a[2]), Math.log10(b[2]), t)), M: lerp(a[3], b[3], t) };
 }
-const sceneAt = p => p < .12 ? 0 : p < .42 ? 1 : p < .68 ? 2 : p < .85 ? 3 : 4;
+const sceneAt = p => p < .12 ? 0 : p < .50 ? 1 : p < .84 ? 2 : 3;
+/* какие приборы видны на стадии: сырьё - никаких, заморозка - температура, сублимация - все, результат - температура и влага */
+const GAUGES = [[], ['gT'], ['gT', 'gM', 'gP'], ['gT', 'gM']];
 
 /* фазовая диаграмма */
 const pd = document.getElementById('pd') || document.createElementNS('http://www.w3.org/2000/svg', 'svg'), NS = 'http://www.w3.org/2000/svg';
@@ -233,7 +235,7 @@ function drawTrail(p) {
 const $ = id => document.getElementById(id), scenes = [...document.querySelectorAll('.scene')], rail = [...document.querySelectorAll('#rail span')];
 let active = -1;
 /* полоска прогресса доходит ровно до конца подписи текущей стадии */
-const STOPS = [.04, .40, .66, .84, .97];
+const STOPS = [.04, .42, .76, .97];
 let railEnds = null;
 function measureRail() {
   const rb = $('rail').getBoundingClientRect(), r = document.createRange();
@@ -255,8 +257,8 @@ if (!reduce) setInterval(() => { if (curP < 10 && procOn) roll($('vP'), '' + fmt
 const stageLight = $('stageLight');
 /* «микроскоп»: соты клеток; слои воды, льда, пара и влаги включаются по стадиям */
 const lensEl = $('lens') || document.createElementNS(NS, 'svg'), lensCap = $('lensCap') || document.createElement('b');
-const LCAP = ['вода в клетках', 'кристаллы льда', 'лёд уходит в пар', 'остаточная влага', 'пористый каркас'];
-const LSHOW = [['water'], ['ice'], ['ice', 'vap'], ['mst'], []];
+const LCAP = ['вода в клетках', 'кристаллы льда', 'лёд уходит в пар', 'пористый каркас'];
+const LSHOW = [['water'], ['ice'], ['ice', 'vap'], []];
 const lensG = {};
 (() => {
   const S = n => document.createElementNS(NS, n), R = 15, cells = [];
@@ -281,7 +283,7 @@ const lensG = {};
 })();
 function setLens(i) {
   for (const k in lensG) if (k !== 'wall') lensG[k].style.opacity = LSHOW[i].includes(k) ? 1 : 0;
-  lensG.wall.style.opacity = i === 4 ? 1 : .55;
+  lensG.wall.style.opacity = i === 3 ? 1 : .55;
   if (lensCap.textContent !== LCAP[i]) gsap.fromTo(lensCap, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .6, onStart: () => { lensCap.textContent = LCAP[i]; } });
 }
 if (!reduce) {
@@ -310,14 +312,16 @@ function ui(p) {
   const s = sample(p), idx = sceneAt(p);
   roll($('vT'), (s.T > .5 ? '+' : s.T < -.5 ? '−' : '') + Math.abs(Math.round(s.T)));
   curP = s.P; roll($('vP'), String(fmtP(s.P)));
-  roll($('vM'), String(Math.round(s.M)));
+  roll($('vM'), idx === 3 ? '0-5' : String(Math.round(s.M)));
+  $('vFrom').classList.toggle('on', idx > 1);
+  ['gT', 'gM', 'gP'].forEach(g => $(g).classList.toggle('off', !GAUGES[idx].includes(g)));
   /* свет: плавно между соседними стадиями */
   { let k = 0; while (k < STOPS.length - 2 && p > STOPS[k + 1]) k++;
     const t = clamp((p - STOPS[k]) / (STOPS[k + 1] - STOPS[k])), A = LIGHT[k], B = LIGHT[k + 1];
     stageLight.style.setProperty('--light', `rgba(${A.slice(0, 3).map((v, n) => Math.round(lerp(v, B[n], t))).join(',')},${lerp(A[3], B[3], t).toFixed(3)})`); }
   rail.forEach((r, i) => r.style.setProperty('--f', i === 0 ? clamp(p / STOPS[0]) : clamp((p - STOPS[i - 1]) / (STOPS[i] - STOPS[i - 1]))));
-  $('gT').classList.toggle('hot', idx === 1 || idx === 3); $('gP').classList.toggle('hot', idx === 2);
-  $('gM').classList.toggle('hot', idx >= 2);
+  $('gT').classList.toggle('hot', idx === 1 || idx === 2); $('gP').classList.toggle('hot', idx === 2);
+  $('gM').classList.toggle('hot', idx === 3);
   if (!LITE) drawTrail(p);
   if (idx !== active) { showScene(idx, active); setLens(idx); active = idx; scenes.forEach((e, i) => e.classList.toggle('on', i === idx)); rail.forEach((e, i) => { e.classList.toggle('on', i <= idx); e.classList.toggle('cur', i === idx); }); }
 }
@@ -327,10 +331,10 @@ let target = 0, cur = 0, shown = -1, aim = null; /* aim - стадия, к ко�
    когда прокрутка остановилась, мягко доводим до ближайшей стадии */
 {
   const sec = document.getElementById('process'), hint = $('hint');
-  const procST = ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onToggle: s => { procOn = s.isActive; }, onUpdate: s => { target = aim == null ? s.progress : aim; if (LITE) liteStage(Math.min(4, Math.floor(s.progress * 5))); if (s.progress > .02) hint.classList.remove('on'); },
+  const procST = ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onToggle: s => { procOn = s.isActive; }, onUpdate: s => { target = aim == null ? s.progress : aim; if (LITE) liteStage(Math.min(3, Math.floor(s.progress * 4))); if (s.progress > .02) hint.classList.remove('on'); },
     onEnter: () => setTimeout(() => { if (procST.progress < .03) hint.classList.add('on'); }, 1200) });
   const yAt = p => procST.start + (procST.end - procST.start) * p;
-  const toStop = (i, d) => LITE ? scrollTo({ top: yAt((i + .5) / 5), behavior: 'smooth' }) : lenis ? lenis.scrollTo(yAt(STOPS[i]), { duration: d, easing: t => 1 - Math.pow(1 - t, 3), force: true }) : scrollTo({ top: yAt(STOPS[i]), behavior: 'smooth' });
+  const toStop = (i, d) => LITE ? scrollTo({ top: yAt((i + .5) / 4), behavior: 'smooth' }) : lenis ? lenis.scrollTo(yAt(STOPS[i]), { duration: d, easing: t => 1 - Math.pow(1 - t, 3), force: true }) : scrollTo({ top: yAt(STOPS[i]), behavior: 'smooth' });
   let idle = null, snapping = false, snapT = 0, fromP = null, prevF = null, dir = 0, acc = 0;
   /* к какой стадии ведёт жест: f - откуда начали, p - куда докрутили. Чуть вниз - следующая, чуть вверх - предыдущая */
   const pick = (f, p) => {

@@ -79,7 +79,7 @@ a:focus-visible{outline:1px solid rgba(212,36,94,.5);outline-offset:6px;border-r
 .statement .w.on{opacity:1}
 
 /* процесс: края сцены растворяются в общем фоне */
-.process{height:400vh}
+.process{height:340vh}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 #seq{position:absolute;inset:0;width:100%;height:100%}
 .stage-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 50% 58%,var(--light,transparent),transparent 75%)}
@@ -89,7 +89,7 @@ a:focus-visible{outline:1px solid rgba(212,36,94,.5);outline-offset:6px;border-r
 html:not(.js-scenes) .scene:not(.on){opacity:0}
 .scene .no{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.2em;line-height:1;color:var(--berry)}
 .scene .no::before{content:"";width:34px;height:1px;background:var(--berry)}
-.scene .no::after{content:"/ 05";color:var(--dim);font-weight:400}
+.scene .no::after{content:"/ 04";color:var(--dim);font-weight:400}
 .scene h3{font-size:clamp(38px,min(5vw,10svh),96px)}
 @media (min-width:901px){.scene h3{white-space:nowrap}.scene h3 .mask{width:max-content}}
 .scene p{max-width:38ch;color:var(--ink);opacity:.75;font-size:clamp(15px,1.15vw,17px)}
@@ -104,7 +104,7 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .phase svg{width:100%;height:auto;max-height:24svh;overflow:visible}
 .phase text{font-family:var(--mono);font-size:8px;fill:var(--mute);letter-spacing:.08em}
 @media (max-height:620px) and (min-width:901px){.phase{display:none}}
-.rail{position:absolute;left:var(--pad);right:var(--pad);bottom:34px;display:grid;grid-template-columns:repeat(5,1fr)}
+.rail{position:absolute;left:var(--pad);right:var(--pad);bottom:34px;display:grid;grid-template-columns:repeat(4,1fr)}
 .rail{column-gap:clamp(10px,1.4vw,22px)}
 .rail span{position:relative}
 .rail span::before,.rail span::after{content:"";position:absolute;left:0;top:0;height:1px;background:var(--line);right:0}
@@ -380,7 +380,7 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .lite .fly,.lite .fmt-ph img{filter:none}
 .lite .aura,.lite .st-media::before,.lite .formats::before{filter:none}
 .lite .fmt-ph img,.lite .st-inner{animation:none}
-.lite .process{height:460vh}
+.lite .process{height:370vh}
 /* панель Safari спряталась - показатели и шкала опускаются к самому низу экрана, картинка встаёт посередине */
 @supports (height:100dvh){
   .lite .stage{height:100lvh;--up:calc(100lvh - 100svh);--dn:calc(100dvh - 100svh)}
@@ -424,3 +424,6 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 /* английское название длиннее русского */
 html[lang=en] .wordmark{font-size:24.4vw}
 @media (max-width:380px){.nav .logo{font-size:22px;letter-spacing:.1em;gap:8px}.nav .logo .mark{width:18px;height:18px}}
+/* приборы появляются только на тех стадиях, где они нужны */
+.g{transition:opacity .5s,visibility .5s}.g.off{opacity:0;visibility:hidden}
+#vFrom{display:none;font-style:normal;font-size:.62em;color:var(--mute);margin-right:.45em}#vFrom.on{display:inline}
