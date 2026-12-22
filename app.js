@@ -395,20 +395,20 @@ else gsap.ticker.add(() => {
 });
 window.__setP = v => { target = cur = v; dirty = true; };
 
-/* ассортимент — по прайсу от 13.03.2026 */
+/* ассортимент - по прайсу от 21.12.2026 и спецификациям от 22.12.2026 */
 const RANGE = [
-  ['raspberry', 'Малина', ['целая', 'кусочки', 'порошок'], '#f4c3d1'],
-  ['strawberry', 'Клубника', ['целая', '1-5 мм', '5-10 мм', 'слайсы', 'порошок'], '#f7c6c0'],
-  ['blackberry', 'Ежевика', ['целая', '1-5 мм'], '#dccbe6'],
-  ['cherry', 'Вишня', ['целая', '1-5 мм'], '#efc0c7'],
-  ['blueberry', 'Черника', ['целая', 'порошок'], '#cfd6f0'],
-  ['blackcurrant', 'Чёрная смородина', ['целая', 'порошок'], '#d9c9e3'],
-  ['redcurrant', 'Красная смородина', ['целая'], '#f6c2c6'],
-  ['seabuckthorn', 'Облепиха', ['целая'], '#fbd8b6'],
-  ['lingonberry', 'Брусника', ['целая'], '#f2c1c9'],
-  ['cranberry', 'Клюква', ['целая'], '#f3bfc3'],
-  ['apple', 'Яблоко', ['кубик', '3-6 мм', 'порошок'], '#efe7cb'],
-  ['banana', 'Банан', ['1-5 мм', 'слайсы', 'порошок'], '#f6ebbf']
+  ['raspberry', 'Малина', ['целая', '3-5 мм', 'порошок'], '#f4c3d1', 'malina'],
+  ['strawberry', 'Клубника', ['целая', '1-5 мм', '5-10 мм', 'слайсы', 'порошок'], '#f7c6c0', 'klubnika'],
+  ['blackberry', 'Ежевика', ['целая', '3-5 мм', 'порошок'], '#dccbe6', 'ezhevika'],
+  ['cherry', 'Вишня', ['целая', '1-5 мм', 'порошок'], '#efc0c7', 'vishnya'],
+  ['blueberry', 'Черника', ['целая', 'порошок'], '#cfd6f0', 'chernika'],
+  ['blackcurrant', 'Чёрная смородина', ['целая', 'порошок'], '#d9c9e3', 'chernaya-smorodina'],
+  ['redcurrant', 'Красная смородина', ['целая'], '#f6c2c6', 'krasnaya-smorodina'],
+  ['seabuckthorn', 'Облепиха', ['целая'], '#fbd8b6', 'oblepiha'],
+  ['lingonberry', 'Брусника', ['целая'], '#f2c1c9', 'brusnika'],
+  ['cranberry', 'Клюква', ['целая', 'порошок'], '#f3bfc3', 'klyukva'],
+  ['apple', 'Яблоко', ['3-6 мм', '5-10 мм', 'порошок'], '#efe7cb', 'yabloko'],
+  ['banana', 'Банан', ['1-5 мм', 'слайсы', 'порошок'], '#f6ebbf', 'banan']
 ];
 /* предзагрузка вырезок */
 const preRange = () => RANGE.forEach(([k]) => Q.add('range', 4, () => { const i = new Image(); i.src = `media/float2/${k}.webp?v=3`; return i; }));
@@ -422,7 +422,8 @@ const mod = i => ((i % N) + N) % N;
 let vCur = -1, slot = MID, front = flyA, back = flyB, userTook = false;
 function show(i) {
   if (i === vCur) return; vCur = i;
-  const [k, n, f, tone] = RANGE[i];
+  const [k, n, f, tone, slug] = RANGE[i];
+  document.getElementById('vOpen').href = `catalog/${slug}/`;
   back.src = `media/float2/${k}.webp?v=3`; back.alt = `${n}, сублимированная`;
   back.classList.add('on'); front.classList.remove('on'); [front, back] = [back, front];
   vit.style.setProperty('--tone', tone);
@@ -612,6 +613,13 @@ if (!reduce) {
     }, reduce ? 0 : film ? 620 : 170);
   }
   btn.addEventListener('click', openForm);
+  /* пришли из каталога: продукт и формат уже выбраны, форма открывается сама */
+  const from = new URLSearchParams(location.search), fr = RANGE.find(x => x[0] === from.get('p'));
+  if (fr) {
+    const press = (id, i) => { const b = document.getElementById(id).children[i]; if (b) b.setAttribute('aria-pressed', 'true'); };
+    press('pickFruit', FRUITS.indexOf(fr[1])); press('pickForm', ['whole', 'slices', 'pieces', 'powder'].indexOf(from.get('f')));
+    addEventListener('load', () => setTimeout(() => { const el = document.getElementById('contact'); if (lenis) lenis.scrollTo(el, { immediate: true, force: true }); else el.scrollIntoView(); history.replaceState(null, '', location.pathname); setTimeout(openForm, 900); }, 200));
+  }
   /* «Запросить образцы» в шапке ведёт к заявке и сразу раскрывает форму */
   document.querySelectorAll('a[href="#contact"]').forEach(a => a.addEventListener('click', () => setTimeout(openForm, 1500)));
 

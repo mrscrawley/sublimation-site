@@ -24,7 +24,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css?v=1">
 <link rel="preload" as="image" href="media/hero-60.jpg">
-<link rel="stylesheet" href="style.css?v=93">
+<link rel="stylesheet" href="style.css?v=94">
+<link rel="stylesheet" href="docs.css?v=1">
 </head>
 <body>
 
@@ -35,7 +36,7 @@
 
 <header class="nav" id="nav">
   <a class="logo" href="#top" aria-label="ТТ-Фудпак"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="16" r="6"/><circle cx="16.4" cy="7.6" r="2.7" opacity=".6"/><circle cx="21" cy="2.6" r="1.5" opacity=".32"/></svg><span>ТТ-Фудпак</span></a>
-  <nav><a href="#process">Процесс</a><a href="#range">Ассортимент</a><a href="#plant">Производство</a></nav>
+  <nav><a href="#process">Процесс</a><a href="catalog/">Каталог</a><a href="#docs">Сертификаты</a><a href="#plant">Производство</a></nav>
   <div class="nav-r"><button class="lang mono" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="English version"><i class="knob"></i><span>RU</span><span>EN</span></button><a class="nav-cta" href="#contact"><span class="hide-m">Запросить </span>образцы</a></div>
 </header>
 
@@ -111,7 +112,7 @@
         <img class="fly a on" id="flyA" alt="">
         <img class="fly b" id="flyB" alt="">
       </div>
-      <div class="vmeta"><b id="vName">Малина</b><div class="chips" id="vChips"></div></div>
+      <div class="vmeta"><b id="vName">Малина</b><div class="chips" id="vChips"></div><a class="v-open" id="vOpen" href="catalog/malina/">Открыть в каталоге</a></div>
     </div>
     <div class="names-wrap" id="namesWrap">
       <button class="vnav prev" type="button" id="vPrev" aria-label="Предыдущий вкус"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -129,7 +130,7 @@
     <p class="lead">На месте льда остаются поры. Поэтому ягода хрустит, не слёживается в сухих смесях и за минуты возвращает вкус в креме, йогурте или воде.</p>
     <div class="nums">
       <div><b><span data-count="5" data-prefix="≤">≤5</span><small>%</small></b><span class="mono">влажность</span></div>
-      <div><b>+20<small>°C</small></b><span class="mono">хранение, не выше</span></div>
+      <div><b>+25<small>°C</small></b><span class="mono">хранение, не выше</span></div>
       <div><b>2,5<small>кг</small></b><span class="mono">пакет</span></div>
     </div>
   </div>
@@ -143,7 +144,7 @@
   <div class="formats">
     <figure class="fmt"><div class="fmt-ph"><img src="media/fmt-whole.webp" alt="Целые сублимированные ягоды клубники" loading="lazy"></div><figcaption><b>Целые</b><span>декор, шоколад</span></figcaption></figure>
     <figure class="fmt"><div class="fmt-ph"><img src="media/fmt-slices.webp" alt="Слайсы сублимированной клубники" loading="lazy"></div><figcaption><b>Слайсы</b><span>мюсли, топпинги</span></figcaption></figure>
-    <figure class="fmt"><div class="fmt-ph"><img src="media/fmt-pieces.webp" alt="Кусочки сублимированной клубники" loading="lazy"></div><figcaption><b>Кусочки</b><span>1-5 · 3-6 · 5-10&nbsp;мм</span></figcaption></figure>
+    <figure class="fmt"><div class="fmt-ph"><img src="media/fmt-pieces.webp" alt="Кусочки сублимированной клубники" loading="lazy"></div><figcaption><b>Кусочки</b><span>1-5 · 3-5 · 3-6 · 5-10&nbsp;мм</span></figcaption></figure>
     <figure class="fmt"><div class="fmt-ph"><img src="media/fmt-powder.webp" alt="Порошок сублимированной клубники" loading="lazy"></div><figcaption><b>Порошок</b><span>напитки, кремы, глазури</span></figcaption></figure>
   </div>
 </section>
@@ -165,12 +166,24 @@
     <div><dt class="mono">Остаточная влажность</dt><dd>не более 5&nbsp;%</dd></div>
     <div><dt class="mono">Сырьё</dt><dd>12 видов фруктов и ягод</dd></div>
     <div><dt class="mono">Форматы</dt><dd>целые, слайсы, кусочки, порошок</dd></div>
-    <div><dt class="mono">Фракции кусочков</dt><dd>1-5 · 3-6 · 5-10&nbsp;мм</dd></div>
+    <div><dt class="mono">Фракции кусочков</dt><dd>1-5 · 3-5 · 3-6 · 5-10&nbsp;мм</dd></div>
     <div><dt class="mono">Упаковка</dt><dd>вакуумные барьерные пакеты по 2,5&nbsp;кг, в коробах</dd></div>
-    <div><dt class="mono">Хранение</dt><dd>без холода, при температуре не выше +20&nbsp;°C</dd></div>
+    <div><dt class="mono">Хранение</dt><dd>без холода, при температуре не выше +25&nbsp;°C</dd></div>
     <div><dt class="mono">Производство</dt><dd>чистое помещение класса D, Елец</dd></div>
     <div><dt class="mono">Образцы</dt><dd>по запросу, с подбором формата под линию</dd></div>
+    <div><dt class="mono">Документы</dt><dd><a class="doc-l" href="catalog/#specs">Спецификации по продуктам</a></dd></div>
   </dl>
+</section>
+
+<section class="docs" id="docs">
+  <div class="docs-head">
+    <p class="mono">Документы</p>
+    <h2 class="reveal"><span class="mask"><span>Качество</span></span><span class="mask"><span><em>подтверждено</em></span></span></h2>
+  </div>
+  <div class="docs-list">
+    <div class="doc"><button type="button" class="doc-sheet" data-doc="deklaraciya-eaes" aria-label="Открыть декларацию о соответствии"><img src="docs/cert/deklaraciya-eaes-s.webp?v=1" width="560" height="792" alt="" loading="lazy"></button><b>Декларация ЕАЭС</b><p>ТР ТС 021/2011 и 022/2011. Действует до 29.09.2030.</p><a href="docs/cert/deklaraciya-eaes.pdf" target="_blank" rel="noopener">Скачать PDF</a></div>
+    <div class="doc"><button type="button" class="doc-sheet" data-doc="sertifikat-hassp" aria-label="Открыть сертификат ХАССП"><img src="docs/cert/sertifikat-hassp-s.webp?v=1" width="560" height="792" alt="" loading="lazy"></button><b>Сертификат ХАССП</b><p>ГОСТ Р 51705.1-2024. Действует до 22.12.2028.</p><a href="docs/cert/sertifikat-hassp.pdf" target="_blank" rel="noopener">Скачать PDF</a></div>
+  </div>
 </section>
 
 <section class="plant" id="plant">
@@ -222,7 +235,7 @@
 <footer class="foot">
   <div class="foot-top">
     <div><span class="mono">Производство</span><p>Елец, Липецкая область</p></div>
-    <div><span class="mono">Разделы</span><p><a href="#process">Процесс</a><a href="#range">Ассортимент</a><a href="#spec">Спецификация</a><a href="#plant">Производство</a></p></div>
+    <div><span class="mono">Разделы</span><p><a href="#process">Процесс</a><a href="#range">Ассортимент</a><a href="catalog/">Каталог</a><a href="#docs">Сертификаты</a><a href="#plant">Производство</a></p></div>
     <div><span class="mono">Образцы</span><p><a href="#contact">Оставить заявку</a></p></div>
   </div>
   <div class="wordmark" id="wordmark" role="img" aria-label="ТТ-Фудпак"><div class="w-ru"><span class="wm"><span>Т</span></span><span class="wm"><span>Т</span></span><span class="wm"><span>-</span></span><span class="wm"><span>Ф</span></span><span class="wm"><span>у</span></span><span class="wm"><span>д</span></span><span class="wm"><span>п</span></span><span class="wm"><span>а</span></span><span class="wm"><span>к</span></span></div><div class="w-en"><span class="wm"><span>T</span></span><span class="wm"><span>T</span></span><span class="wm"><span>-</span></span><span class="wm"><span>F</span></span><span class="wm"><span>o</span></span><span class="wm"><span>o</span></span><span class="wm"><span>d</span></span><span class="wm"><span>p</span></span><span class="wm"><span>a</span></span><span class="wm"><span>c</span></span><span class="wm"><span>k</span></span></div></div>
@@ -234,10 +247,11 @@
 <script src="vendor/lenis.min.js"></script>
 <script src="media/seq.js?v=17"></script>
 <script src="media/crack.js?v=4"></script>
-<script src="spin.js?v=7"></script>
-<script src="media/i18n.js?v=6"></script>
+<script src="spin.js?v=8"></script>
+<script src="media/i18n.js?v=7"></script>
 <script src="media/burst-cfg.js?v=1"></script>
 <script src="burst.js?v=1"></script>
-<script src="app.js?v=97"></script>
+<script src="docs.js?v=1"></script>
+<script src="app.js?v=98"></script>
 </body>
 </html>

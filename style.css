@@ -427,3 +427,4 @@ html[lang=en] .wordmark{font-size:24.4vw}
 /* приборы появляются только на тех стадиях, где они нужны */
 .g{transition:opacity .5s,visibility .5s}.g.off{opacity:0;visibility:hidden}
 #vFrom{display:none;font-style:normal;font-size:.62em;color:var(--mute);margin-right:.45em}#vFrom.on{display:inline}
+.v-open{font-size:16px;padding:4px 0 3px;background:linear-gradient(var(--berry),var(--berry)) 0 100%/100% 1px no-repeat;transition:color .3s}.v-open:hover{color:var(--berry)}
