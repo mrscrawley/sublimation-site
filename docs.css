@@ -23,3 +23,6 @@
 .doc-view img{width:100%;height:auto}
 @media (max-width:900px){.docs{grid-template-columns:1fr}.docs-list{gap:18px}.doc{gap:12px}.doc p{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.doc-dlg[open]{animation:none}.doc-sheet img{transition:none}}
+/* окно лежит поверх страничного курсора-точки, поэтому внутри него возвращаем обычный */
+.has-cdot .doc-dlg,.has-cdot .doc-dlg *{cursor:default!important}
+.has-cdot .doc-dlg a,.has-cdot .doc-dlg button{cursor:pointer!important}
