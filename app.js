@@ -90,14 +90,16 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
   document.addEventListener('pointerleave', () => cur.classList.remove('on'));
 }
 
-/* фильм: без звука идёт сам, когда виден; по кнопке - с начала и со звуком. На медленной сети ждёт кнопки */
+/* фильм: без звука идёт сам, когда виден; по кнопке - с начала и со звуком. Ждёт кнопки только при включённой экономии трафика:
+   оценке скорости сети в браузере верить нельзя, из-за неё фильм не запускался сам */
 { const sec = document.getElementById('film'), v = document.getElementById('filmVideo'), b = document.getElementById('filmBtn'), pr = sec.querySelector('.film-pr b');
   const hevc = v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"'); /* на компьютере всегда 1080p, медленной сети - сжатый сильнее */
   let loud = false, seen = false;
   const load = () => { if (!v.src) v.src = `media/film/film-${LITE ? '720' : Q.slow() && hevc ? '1080l' : '1080'}.mp4?v=1`; };
   const quiet = () => { loud = false; v.muted = true; v.loop = true; sec.classList.remove('play'); };
   const go = () => { load(); const p = v.play(); if (p) p.catch(() => sec.classList.remove('play')); };
-  const auto = () => { if (!loud && !reduce && !Q.slow()) go(); };
+  const save = () => !!(navigator.connection && navigator.connection.saveData);
+  const auto = () => { if (!loud && !reduce && !save()) go(); };
   b.onclick = () => {
     if (loud && !v.paused) { v.pause(); sec.classList.remove('play'); return; }
     if (!loud) { load(); if (v.currentTime) v.currentTime = 0; }
@@ -107,7 +109,8 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
   v.addEventListener('timeupdate', () => { if (v.duration) pr.style.transform = `scaleX(${loud ? v.currentTime / v.duration : 0})`; });
   new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting;
     if (!seen) { v.pause(); sec.classList.remove('play'); } else auto(); }, { threshold: .25 }).observe(sec);
-  setInterval(() => { if (seen && v.paused) auto(); }, 1500); /* сеть освободилась - можно начинать */
+  new IntersectionObserver((e, o) => { if (!e[e.length - 1].isIntersecting) return; o.disconnect(); if (!reduce && !save()) { v.preload = 'auto'; load(); } }, { rootMargin: '100% 0px' }).observe(sec); /* начинаем качать за экран до фильма */
+  setInterval(() => { if (seen && v.paused && !document.hidden) auto(); }, 1500); /* если браузер не дал начать сразу */
 }
 
 /* принцип: слова проявляются по прокрутке */
