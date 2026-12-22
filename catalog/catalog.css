@@ -21,8 +21,6 @@
   .c-list a:hover .c-img::before{transform:scale(1.12);opacity:1}
   .c-list a:hover b{color:var(--berry)}
 }
-.c-also{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 34px;margin-top:clamp(50px,8vh,90px);padding-top:22px;border-top:1px solid var(--line)}
-.c-also b{font-family:var(--display);font-weight:300;text-transform:uppercase;font-size:clamp(26px,2vw,34px);line-height:1}.c-also i{font-style:normal;color:var(--mute);font-size:15px;margin-left:4px}
 .c-table{padding:clamp(100px,12vw,190px) var(--pad) 0;display:grid;gap:clamp(28px,5vh,56px)}
 .c-table .spec-head{position:static}
 .c-table table{width:100%;border-collapse:collapse;border-bottom:1px solid var(--line);table-layout:fixed}

@@ -408,7 +408,11 @@ const RANGE = [
   ['lingonberry', 'Брусника', ['целая'], '#f2c1c9', 'brusnika'],
   ['cranberry', 'Клюква', ['целая', 'порошок'], '#f3bfc3', 'klyukva'],
   ['apple', 'Яблоко', ['3-6 мм', '5-10 мм', 'порошок'], '#efe7cb', 'yabloko'],
-  ['banana', 'Банан', ['1-5 мм', 'слайсы', 'порошок'], '#f6ebbf', 'banan']
+  ['banana', 'Банан', ['1-5 мм', 'слайсы', 'порошок'], '#f6ebbf', 'banan'],
+  ['plum', 'Слива', ['порошок'], '#e3cbd8', 'sliva'],
+  ['peach', 'Персик', ['1-5 мм'], '#fbd9bd', 'persik'],
+  ['apricot', 'Абрикос', ['1-5 мм'], '#fcd3a8', 'abrikos'],
+  ['mango', 'Манго', ['1-5 мм'], '#f8e3a6', 'mango']
 ];
 /* предзагрузка вырезок */
 const preRange = () => RANGE.forEach(([k]) => Q.add('range', 4, () => { const i = new Image(); i.src = `media/float2/${k}.webp?v=3`; return i; }));
@@ -580,7 +584,7 @@ if (!reduce) {
 /* ───── заявка: ягода взрывается и становится формой ───── */
 (() => {
   const btn = document.getElementById('berryBtn'), form = document.getElementById('rfq'), done = document.getElementById('rfqDone');
-  const FRUITS = ['Малина', 'Клубника', 'Ежевика', 'Вишня', 'Черника', 'Чёрная смородина', 'Красная смородина', 'Облепиха', 'Брусника', 'Клюква', 'Яблоко', 'Банан'];
+  const FRUITS = ['Малина', 'Клубника', 'Ежевика', 'Вишня', 'Черника', 'Чёрная смородина', 'Красная смородина', 'Облепиха', 'Брусника', 'Клюква', 'Яблоко', 'Банан', 'Слива', 'Персик', 'Абрикос', 'Манго'];
   const FORMS = ['Целые', 'Слайсы', 'Кусочки', 'Порошок'];
   const chips = (el, list) => { el.innerHTML = list.map(x => `<button type="button" aria-pressed="false">${x}</button>`).join(''); el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); }); };
   chips(document.getElementById('pickFruit'), FRUITS); chips(document.getElementById('pickForm'), FORMS);
