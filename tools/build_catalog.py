@@ -107,7 +107,7 @@ assert used == {'docs/spec/' + n for n in os.listdir(ROOT + '/docs/spec') if n.e
 
 # ───── список продуктов
 cards = ''.join(f'''
-    <li data-kinds="{' '.join(sorted({x['kind'] for x in i[8]}))}"><a href="{i[1]}/" style="--tone:{i[4]}"><span class="c-img" style="view-transition-name:f-{i[0]}"><img src="../media/float2/{i[0]}.webp?v=4" width="736" height="736" alt=""{'' if n < 8 else ' loading="lazy"'}></span><b>{i[2]}</b><span class="c-f mono">{''.join(f'<i>{x["label"].lower()}</i>' for x in i[8])}</span></a></li>''' for n, i in enumerate(ITEMS))
+    <li data-kinds="{' '.join(sorted({x['kind'] for x in i[8]}))}"><a href="{i[1]}/" style="--tone:{i[4]}"><span class="c-img" style="view-transition-name:f-{i[0]}"><img src="../media/float2/{i[0]}.webp?v=5" width="736" height="736" alt=""{'' if n < 8 else ' loading="lazy"'}></span><b>{i[2]}</b><span class="c-f mono">{''.join(f'<i>{x["label"].lower()}</i>' for x in i[8])}</span></a></li>''' for n, i in enumerate(ITEMS))
 KINDS = [(W, 'Целые'), (P, 'Кусочки'), (S, 'Слайсы'), (D, 'Порошок')]
 def cell(i, k):
     out = []
@@ -146,7 +146,7 @@ for n, i in enumerate(ITEMS):
     declared = key not in ('banana', 'mango')   # банана и манго нет в перечне декларации - ссылку на неё не ставим, пока заказчик не подтвердит
     tabs = ''.join(f'<button type="button" data-i="{k}" aria-pressed="{"true" if k == 0 else "false"}">{x["label"]}</button>' for k, x in enumerate(fm))
     around = [ITEMS[(n + k) % len(ITEMS)] for k in range(1, len(ITEMS))]
-    others = ''.join(f'<li><a href="../{o[1]}/" style="--tone:{o[4]}"><img src="../../media/float2/{o[0]}.webp?v=4" width="736" height="736" alt="" loading="lazy"><span>{o[2]}</span></a></li>' for o in around)
+    others = ''.join(f'<li><a href="../{o[1]}/" style="--tone:{o[4]}"><img src="../../media/float2/{o[0]}.webp?v=5" width="736" height="736" alt="" loading="lazy"><span>{o[2]}</span></a></li>' for o in around)
     main_rows = ([dd('Состав', f'{name}, 100{nb}%')] if color else []) + [dd('Остаточная влажность', f'не более {wet}{nb}%')] + ([dd('Цвет', color)] if color else [])
     if slug in ORIGIN: main_rows.insert(1, dd('Происхождение', ORIGIN[slug]))
     if fresh: main_rows.append(dd('На 1 кг продукта', f'около {fresh}{nb}кг свежего сырья'))
@@ -170,7 +170,7 @@ for n, i in enumerate(ITEMS):
     <div class="p-act"><a class="send" id="getPdf" href="{a['pdf'] or f'../../?p={key}&amp;f={a["kind"]}#contact'}"{' target="_blank" rel="noopener"' if a['pdf'] else ''}><span id="getT">{'Спецификация PDF' if a['pdf'] else 'Запросить спецификацию'}</span></a><a class="p-ask mono" id="ask" href="../../?p={key}&amp;f={a['kind']}#contact">Запросить образец</a></div>
     <p class="p-note" id="note">{'PDF, ' + str(a['kb']) + ' КБ' if a['pdf'] else 'Пришлём спецификацию на этот формат по запросу'}</p>
   </div>
-  <div class="vitrine p-vit" id="vitrine" data-key="{key}" style="--tone:{tone}"><div class="vimg" style="view-transition-name:f-{key}"><div class="aura"></div><img class="fly on" src="../../media/float2/{key}.webp?v=4" width="736" height="736" alt="{name}, сублимированная" fetchpriority="high"></div></div>
+  <div class="vitrine p-vit" id="vitrine" data-key="{key}" style="--tone:{tone}"><div class="vimg" style="view-transition-name:f-{key}"><div class="aura"></div><img class="fly on" src="../../media/float2/{key}.webp?v=5" width="736" height="736" alt="{name}, сублимированная" fetchpriority="high"></div></div>
 </section>
 <section class="spec p-spec"><div class="spec-head"><p class="mono">Продукт</p><h2>Показатели</h2></div><dl class="spec-list">{''.join(main_rows)}</dl></section>
 <section class="spec p-spec"><div class="spec-head"><p class="mono">Контроль</p><h2>Безопасность</h2><div class="p-docs">{cert}<button type="button" class="doc-l" data-doc="sertifikat-hassp">Сертификат ХАССП</button></div></div><dl class="spec-list">{''.join(micro)}</dl></section>

@@ -169,7 +169,7 @@ const stills = []; let stillZ = 1, stillBox = null;
 if (LITE) {
   cv.hidden = true;
   stillBox = document.createElement('div'); stillBox.className = 'stills'; cv.after(stillBox);
-  for (const [n, i] of [1, 2, 4, 5].entries()) { const im = new Image(); im.alt = ''; im.decoding = 'async'; const go = () => { im.src = `media/stages/s${i}.webp?v=4`; return im; }; if (i === 1) go(); else Q.add('proc', n, go); stillBox.appendChild(im); stills.push(im); }
+  for (const [n, i] of [1, 2, 4, 5].entries()) { const im = new Image(); im.alt = ''; im.decoding = 'async'; const go = () => { im.src = `media/stages/s${i}.webp?v=5`; return im; }; if (i === 1) go(); else Q.add('proc', n, go); stillBox.appendChild(im); stills.push(im); }
   Q.near('proc', document.getElementById('process'), '100% 0px');
   stills[0].style.opacity = 1;
 }
@@ -435,7 +435,7 @@ const RANGE = [
   ['mango', 'Манго', ['1-5 мм'], '#f8e3a6', 'mango']
 ];
 /* предзагрузка вырезок */
-const preRange = () => RANGE.forEach(([k]) => Q.add('range', 4, () => { const i = new Image(); i.src = `media/float2/${k}.webp?v=4`; return i; }));
+const preRange = () => RANGE.forEach(([k]) => Q.add('range', 4, () => { const i = new Image(); i.src = `media/float2/${k}.webp?v=5`; return i; }));
 Q.near('range', document.getElementById('range'), '60% 0px');
 if (LITE) whenNear(document.getElementById('range'), '200% 0px', preRange); else preRange();
 const namesEl = document.getElementById('names'), vit = document.getElementById('vitrine'), showcase = document.getElementById('showcase');
@@ -448,7 +448,7 @@ function show(i) {
   if (i === vCur) return; vCur = i;
   const [k, n, f, tone, slug] = RANGE[i];
   document.getElementById('vOpen').href = `catalog/${slug}/`;
-  back.src = `media/float2/${k}.webp?v=4`; back.alt = `${n}, сублимированная`;
+  back.src = `media/float2/${k}.webp?v=5`; back.alt = `${n}, сублимированная`;
   back.classList.add('on'); front.classList.remove('on'); [front, back] = [back, front];
   vit.style.setProperty('--tone', tone);
   if (window.Spin) Spin.show(k, RANGE[(i + 1) % RANGE.length][0]);

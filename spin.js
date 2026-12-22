@@ -39,7 +39,7 @@ window.Spin = (() => {
   const clip = (k, pr) => {
     if (got[k]) return got[k].p;
     const c = new AbortController(), g = got[k] = { c, done: false };
-    g.p = fetch(`${window.BASE || ''}media/spin/${k}.mp4?v=4`, { priority: pr || 'high', signal: c.signal }).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { g.done = true; return URL.createObjectURL(b); });
+    g.p = fetch(`${window.BASE || ''}media/spin/${k}.mp4?v=5`, { priority: pr || 'high', signal: c.signal }).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { g.done = true; return URL.createObjectURL(b); });
     g.p.catch(() => { if (got[k] === g) delete got[k]; });
     return g.p;
   };
