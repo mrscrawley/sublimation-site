@@ -58,23 +58,27 @@
   const data = $('data');
   if (data) {
     const { key, forms } = JSON.parse(data.textContent), tabs = [...$('forms').children], pdf = $('getPdf'), ask = $('ask');
-    /* у формата может быть своя картинка (зёрна малины): берём её заранее, чтобы смена была мгновенной */
-    const box = document.querySelector('.vimg'), own = forms.map(f => { if (!f.img) return null; const m = new Image(); m.className = 'own float'; m.alt = `${document.querySelector('.p-hero h1').textContent}, сублимированная`; m.decoding = 'async'; m.src = f.img; box.appendChild(m); return m; });
+    /* у каждого формата, кроме «целой», своя картинка: качаем их заранее, меняем только когда новая готова */
+    const box = document.querySelector('.vimg'), first = box.querySelector('.own'), whole = box.querySelector('.fly'); let cur = 0;
+    const own = forms.map((f, i) => { if (!f.img) return null; if (!i && first) return first; const m = new Image(); m.className = 'own float' + (f.wide ? ' wide' : ''); m.alt = `${document.querySelector('.p-hero h1').textContent}, сублимированная`; m.decoding = 'async'; box.appendChild(m); return m; });
+    const face = () => { const m = own[cur]; if (m && !m.src) m.src = forms[cur].img; if (m && !(m.complete && m.naturalWidth)) { m.onload = face; return; } own.forEach(o => o && o.classList.toggle('on', o === m)); box.classList.toggle('alt', !!m); };
+    const ahead = () => own.forEach((m, i) => { if (m && !m.src) m.src = forms[i].img; });
+    if (document.readyState === 'complete') ahead(); else addEventListener('load', ahead);
     const pick = i => {
       const f = forms[i], rfq = `../../?p=${key}&f=${f.kind}#contact`;
       tabs.forEach((b, j) => b.setAttribute('aria-pressed', i === j));
       pdf.href = f.pdf || rfq; ask.href = rfq;
       if (f.pdf) { pdf.target = '_blank'; pdf.rel = 'noopener'; } else pdf.removeAttribute('target');
       put($('getT'), f.pdf ? 'Спецификация PDF' : 'Запросить спецификацию');
-      own.forEach((m, j) => m && m.classList.toggle('on', i === j)); box.classList.toggle('alt', !!own[i]);
+      cur = i; face();
       put($('box'), f.box);
       put($('note'), f.pdf ? `PDF, ${f.kb} КБ` : 'Пришлём спецификацию на этот формат по запросу');
       paint();
     };
     tabs.forEach((b, i) => b.addEventListener('click', () => { pick(i); history.replaceState(null, '', '#' + forms[i].slug); }));
     const h = location.hash.slice(1), at = forms.findIndex(f => f.slug === h || f.kind === h); if (at > 0) pick(at);
-    if (window.Spin) { Spin.el.classList.add('float'); Spin.show(key, null); }
-    document.querySelector('.fly').classList.add('float');
+    if (whole && window.Spin) { Spin.el.classList.add('float'); Spin.show(key, null); }
+    if (whole) whole.classList.add('float');
   }
   paint();
 })();

@@ -6,7 +6,7 @@ import os, re, json, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://mrscrawley.github.io/sublimation-site/'
-V = {'css': 3, 'js': 2}
+V = {'css': 4, 'js': 3}
 W, P, S = 'whole', 'pieces', 'slices'
 D = 'powder'
 # ключ картинки, адрес, название, прилагательное, фон, цвет по спецификации, кг свежих на 1 кг, влага, форматы (вид, подпись, адрес формата, есть ли PDF)
@@ -48,6 +48,14 @@ def rebase(h, up):
     h = h.replace('href="#top"', f'href="{up}"')
     h = re.sub(r'href="#', f'href="{up}#', h)
     return h.replace('href="catalog/"', f'href="{up}catalog/"').replace('<header class="nav"', '<header class="nav solid"')
+
+def pic(key, x):   # своя картинка формата; у «целой» её нет - там вращается ролик
+    if x['kind'] == 'whole': return {}
+    if key == 'raspberry' and x['kind'] == 'pieces': return dict(img='../../media/grits/raspberry.webp?v=1', wide=1)
+    if key == 'strawberry' and x['slug'] != '1-5-mm': return dict(img=f"../../media/fmt-{x['kind']}.webp?v=1")
+    f = f"media/formats/{key}-{x['kind'] if x['kind'] != 'pieces' else x['slug']}.webp"
+    assert os.path.exists(f'{ROOT}/{f}'), f
+    return dict(img=f'../../{f}?v=1')
 
 def page(path, up, title, desc, body, ld=None):
     url = SITE + path
@@ -138,12 +146,13 @@ dd = lambda t, v: f'<div><dt class="mono">{t}</dt><dd>{v}</dd></div>'
 nb = '&nbsp;'
 for n, i in enumerate(ITEMS):
     key, slug, name, adj, tone, color, fresh, wet, forms = i
-    GRITS = {'raspberry': '../../media/grits/raspberry.webp?v=1'}   # своя картинка у формата «кусочки»
     fm = []
     for x in forms:
         p = pdf(slug, x)
-        fm.append(dict(slug=x['slug'], label=x['label'], kind=x['kind'], pdf='../../' + p if p else None, box=box(slug, x['kind']) + ' кг', **({'img': GRITS[key]} if x['kind'] == 'pieces' and key in GRITS else {}), kb=round(os.path.getsize(f'{ROOT}/{p}') / 1024) if p else 0))
+        fm.append(dict(slug=x['slug'], label=x['label'], kind=x['kind'], pdf='../../' + p if p else None, box=box(slug, x['kind']) + ' кг', **pic(key, x), kb=round(os.path.getsize(f'{ROOT}/{p}') / 1024) if p else 0))
     a = fm[0]
+    # нет «целой» - страница сразу открывается картинкой первого формата, ролик с вращением не грузим
+    hero = f'<img class="own on float" src="{a["img"]}" width="960" height="960" alt="{name}, сублимированная" fetchpriority="high">' if 'img' in a else f'<img class="fly on" src="../../media/float2/{key}.webp?v=5" width="736" height="736" alt="{name}, сублимированная" fetchpriority="high">'
     declared = key not in ('banana', 'mango')   # банана и манго нет в перечне декларации - ссылку на неё не ставим, пока заказчик не подтвердит
     tabs = ''.join(f'<button type="button" data-i="{k}" aria-pressed="{"true" if k == 0 else "false"}">{x["label"]}</button>' for k, x in enumerate(fm))
     around = [ITEMS[(n + k) % len(ITEMS)] for k in range(1, len(ITEMS))]
@@ -171,7 +180,7 @@ for n, i in enumerate(ITEMS):
     <div class="p-act"><a class="send" id="getPdf" href="{a['pdf'] or f'../../?p={key}&amp;f={a["kind"]}#contact'}"{' target="_blank" rel="noopener"' if a['pdf'] else ''}><span id="getT">{'Спецификация PDF' if a['pdf'] else 'Запросить спецификацию'}</span></a><a class="p-ask mono" id="ask" href="../../?p={key}&amp;f={a['kind']}#contact">Запросить образец</a></div>
     <p class="p-note" id="note">{'PDF, ' + str(a['kb']) + ' КБ' if a['pdf'] else 'Пришлём спецификацию на этот формат по запросу'}</p>
   </div>
-  <div class="vitrine p-vit" id="vitrine" data-key="{key}" style="--tone:{tone}"><div class="vimg" style="view-transition-name:f-{key}"><div class="aura"></div><img class="fly on" src="../../media/float2/{key}.webp?v=5" width="736" height="736" alt="{name}, сублимированная" fetchpriority="high"></div></div>
+  <div class="vitrine p-vit" id="vitrine" data-key="{key}" style="--tone:{tone}"><div class="vimg" style="view-transition-name:f-{key}"><div class="aura"></div>{hero}</div></div>
 </section>
 <section class="spec p-spec"><div class="spec-head"><p class="mono">Продукт</p><h2>Показатели</h2></div><dl class="spec-list">{''.join(main_rows)}</dl></section>
 <section class="spec p-spec"><div class="spec-head"><p class="mono">Контроль</p><h2>Безопасность</h2><div class="p-docs">{cert}<button type="button" class="doc-l" data-doc="sertifikat-hassp">Сертификат ХАССП</button></div></div><dl class="spec-list">{''.join(micro)}</dl></section>
