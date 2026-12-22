@@ -428,3 +428,16 @@ html[lang=en] .wordmark{font-size:24.4vw}
 .g{transition:opacity .5s,visibility .5s}.g.off{opacity:0;visibility:hidden}
 #vFrom{display:none;font-style:normal;font-size:.62em;color:var(--mute);margin-right:.45em}#vFrom.on{display:inline}
 .v-open{font-size:16px;padding:4px 0 3px;background:linear-gradient(var(--berry),var(--berry)) 0 100%/100% 1px no-repeat;transition:color .3s}.v-open:hover{color:var(--berry)}
+
+/* фильм: во всю ширину, верх и низ тают в фоне страницы */
+.film{padding-bottom:clamp(60px,9vw,130px)}
+.film-ph{position:relative;width:100%;aspect-ratio:16/9;max-height:100svh;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
+.film-ph video{display:block;width:100%;height:100%;object-fit:cover}
+.film-ph.full{-webkit-mask-image:none;mask-image:none}
+.film-bar{display:flex;align-items:center;gap:28px;padding:22px var(--pad) 0}
+.film-btn{display:inline-flex;align-items:center;gap:12px;padding:8px 0;background:none;border:0;color:var(--berry);font-family:var(--body);font-size:17px;cursor:pointer}
+.film-btn svg{width:26px;height:26px;fill:currentColor}.film-btn .fi-pause,.film-btn .fl-b{display:none}
+.film.play .fi-pause,.film.play .fl-b{display:inline}.film.play .fi-play,.film.play .fl-a{display:none}
+.film-btn:focus-visible{outline:2px solid var(--berry);outline-offset:6px}
+.film-pr{flex:1;height:1px;background:var(--line)}.film-pr b{display:block;height:1px;background:var(--berry);transform:scaleX(0);transform-origin:0 0}
+@media (max-width:900px){.film-bar{flex-wrap:wrap;gap:6px 22px;padding-top:14px}.film-pr{flex:1 0 100%}}

@@ -120,6 +120,7 @@ window.EN = {
 "Происхождение":"Origin",
 "дикорастущая ягода":"wild berries",
 "культивируемая ягода":"cultivated berries",
+"Фильм · 33 секунды":"Film · 33 seconds","Смотреть со звуком":"Watch with sound","Пауза":"Pause",
 "Короб, нетто":"Carton, net",
 "Отгрузка":"Dispatch",
 "Елец или Воскресенск, Московская область":"Yelets or Voskresensk, Moscow region"

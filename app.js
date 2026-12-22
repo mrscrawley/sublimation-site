@@ -89,6 +89,25 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
   document.addEventListener('pointerleave', () => cur.classList.remove('on'));
 }
 
+/* фильм: без звука идёт сам, когда виден; по кнопке - с начала и со звуком. На медленной сети ждёт кнопки */
+{ const sec = document.getElementById('film'), v = document.getElementById('filmVideo'), b = document.getElementById('filmBtn'), pr = sec.querySelector('.film-pr b');
+  let loud = false, seen = false;
+  const load = () => { if (!v.src) v.src = `media/film/film${LITE || Q.slow() ? '-m' : ''}.mp4?v=1`; };
+  const quiet = () => { loud = false; v.muted = true; v.loop = true; sec.classList.remove('play'); };
+  const go = () => { load(); const p = v.play(); if (p) p.catch(() => sec.classList.remove('play')); };
+  const auto = () => { if (!loud && !reduce && !Q.slow()) go(); };
+  b.onclick = () => {
+    if (loud && !v.paused) { v.pause(); sec.classList.remove('play'); return; }
+    if (!loud) { load(); if (v.currentTime) v.currentTime = 0; }
+    loud = true; v.muted = false; v.loop = false; sec.classList.add('play'); go();
+  };
+  v.addEventListener('ended', () => { quiet(); if (seen && !reduce) go(); });
+  v.addEventListener('timeupdate', () => { if (v.duration) pr.style.transform = `scaleX(${loud ? v.currentTime / v.duration : 0})`; });
+  new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting;
+    if (!seen) { v.pause(); sec.classList.remove('play'); } else auto(); }, { threshold: .25 }).observe(sec);
+  setInterval(() => { if (seen && v.paused) auto(); }, 1500); /* сеть освободилась - можно начинать */
+}
+
 /* принцип: слова проявляются по прокрутке */
 const st = document.getElementById('statement');
 const ST_RU = st.textContent.trim();
