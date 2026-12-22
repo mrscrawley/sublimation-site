@@ -6,7 +6,7 @@ import os, re, json, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://mrscrawley.github.io/sublimation-site/'
-V = {'css': 2, 'js': 1}
+V = {'css': 3, 'js': 2}
 W, P, S = 'whole', 'pieces', 'slices'
 D = 'powder'
 # ключ картинки, адрес, название, прилагательное, фон, цвет по спецификации, кг свежих на 1 кг, влага, форматы (вид, подпись, адрес формата, есть ли PDF)
@@ -138,10 +138,11 @@ dd = lambda t, v: f'<div><dt class="mono">{t}</dt><dd>{v}</dd></div>'
 nb = '&nbsp;'
 for n, i in enumerate(ITEMS):
     key, slug, name, adj, tone, color, fresh, wet, forms = i
+    GRITS = {'raspberry': '../../media/grits/raspberry.webp?v=1'}   # своя картинка у формата «кусочки»
     fm = []
     for x in forms:
         p = pdf(slug, x)
-        fm.append(dict(slug=x['slug'], label=x['label'], kind=x['kind'], pdf='../../' + p if p else None, box=box(slug, x['kind']) + ' кг', kb=round(os.path.getsize(f'{ROOT}/{p}') / 1024) if p else 0))
+        fm.append(dict(slug=x['slug'], label=x['label'], kind=x['kind'], pdf='../../' + p if p else None, box=box(slug, x['kind']) + ' кг', **({'img': GRITS[key]} if x['kind'] == 'pieces' and key in GRITS else {}), kb=round(os.path.getsize(f'{ROOT}/{p}') / 1024) if p else 0))
     a = fm[0]
     declared = key not in ('banana', 'mango')   # банана и манго нет в перечне декларации - ссылку на неё не ставим, пока заказчик не подтвердит
     tabs = ''.join(f'<button type="button" data-i="{k}" aria-pressed="{"true" if k == 0 else "false"}">{x["label"]}</button>' for k, x in enumerate(fm))

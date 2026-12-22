@@ -48,8 +48,9 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
   const el = document.querySelector(a.getAttribute('href')); if (!el) return;
   e.preventDefault(); if (e.detail) a.blur(); // после клика мышью рамка фокуса на пункте не нужна
   /* встаём заголовком секции сразу под шапку, а не на её верхний отступ; «Процесс» закреплён - его ставим целиком */
-  const h = el.id === 'process' || el.id === 'top' ? null : el.querySelector('h2'), nav = document.querySelector('.nav');
-  const off = h ? -((nav ? nav.offsetHeight : 0) + 12) : 0;
+  const h2 = el.id === 'process' || el.id === 'top' ? null : el.querySelector('h2'), lab = h2 && h2.previousElementSibling;
+  const h = lab && lab.matches('.mono') ? lab : h2, nav = document.querySelector('.nav');
+  const off = h ? -((nav ? nav.offsetHeight : 0) + 28) : 0;
   if (lenis) lenis.scrollTo(h || el, { duration: 1.6, offset: off });
   else scrollTo({ top: (h || el).getBoundingClientRect().top + scrollY + off, behavior: reduce ? 'auto' : 'smooth' });
 }));

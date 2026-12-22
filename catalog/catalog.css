@@ -84,3 +84,8 @@
   .c-table td a{padding:9px 0}
 }
 @media (prefers-reduced-motion:reduce){.c-img img,.p-more img,.c-img::before{transition:none}@view-transition{navigation:none}}
+
+/* своя картинка формата вместо целых ягод */
+.vimg .own{position:absolute;left:-4%;top:50%;width:108%;height:auto;margin-top:-23%;opacity:0;transform:scale(.9) translateY(24px);transition:opacity .45s,transform .65s var(--ease);pointer-events:none}
+.vimg .own.on{opacity:1;transform:none}
+.vimg.alt .fly,.vimg.alt .spin{opacity:0!important;transition:opacity .35s!important}
