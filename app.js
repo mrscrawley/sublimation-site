@@ -91,8 +91,9 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
 
 /* фильм: без звука идёт сам, когда виден; по кнопке - с начала и со звуком. На медленной сети ждёт кнопки */
 { const sec = document.getElementById('film'), v = document.getElementById('filmVideo'), b = document.getElementById('filmBtn'), pr = sec.querySelector('.film-pr b');
+  const hevc = v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"'); /* на компьютере всегда 1080p, медленной сети - сжатый сильнее */
   let loud = false, seen = false;
-  const load = () => { if (!v.src) v.src = `media/film/film${LITE || Q.slow() ? '-m' : ''}.mp4?v=1`; };
+  const load = () => { if (!v.src) v.src = `media/film/film-${LITE ? '720' : Q.slow() && hevc ? '1080l' : '1080'}.mp4?v=1`; };
   const quiet = () => { loud = false; v.muted = true; v.loop = true; sec.classList.remove('play'); };
   const go = () => { load(); const p = v.play(); if (p) p.catch(() => sec.classList.remove('play')); };
   const auto = () => { if (!loud && !reduce && !Q.slow()) go(); };
@@ -434,7 +435,7 @@ const RANGE = [
   ['mango', 'Манго', ['1-5 мм'], '#f8e3a6', 'mango']
 ];
 /* предзагрузка вырезок */
-const preRange = () => RANGE.forEach(([k]) => Q.add('range', 4, () => { const i = new Image(); i.src = `media/float2/${k}.webp?v=3`; return i; }));
+const preRange = () => RANGE.forEach(([k]) => Q.add('range', 4, () => { const i = new Image(); i.src = `media/float2/${k}.webp?v=4`; return i; }));
 Q.near('range', document.getElementById('range'), '60% 0px');
 if (LITE) whenNear(document.getElementById('range'), '200% 0px', preRange); else preRange();
 const namesEl = document.getElementById('names'), vit = document.getElementById('vitrine'), showcase = document.getElementById('showcase');
@@ -447,7 +448,7 @@ function show(i) {
   if (i === vCur) return; vCur = i;
   const [k, n, f, tone, slug] = RANGE[i];
   document.getElementById('vOpen').href = `catalog/${slug}/`;
-  back.src = `media/float2/${k}.webp?v=3`; back.alt = `${n}, сублимированная`;
+  back.src = `media/float2/${k}.webp?v=4`; back.alt = `${n}, сублимированная`;
   back.classList.add('on'); front.classList.remove('on'); [front, back] = [back, front];
   vit.style.setProperty('--tone', tone);
   if (window.Spin) Spin.show(k, RANGE[(i + 1) % RANGE.length][0]);
@@ -585,7 +586,7 @@ if (!reduce) {
   /* производство */
   gsap.from('.spec-list div', { opacity: 0, y: 24, duration: .9, ease: 'power3.out', stagger: .07, scrollTrigger: { trigger: '.spec-list', start: 'top 85%' } });
   /* карта: контур области прорисовывается, затем появляются реки и Елец */
-  const mtl = gsap.timeline({ scrollTrigger: { trigger: '.map', start: 'top 108%' } }).timeScale(1.5);
+  const mtl = gsap.timeline({ scrollTrigger: { trigger: '.map', start: 'top 150%' } }).timeScale(2);
   mtl.fromTo('.m-reg', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut' })
      .from('.m-fill', { opacity: 0, duration: 1 }, .8)
      .from('.m-riv', { opacity: 0, duration: 1, stagger: .08 }, 1.2)
