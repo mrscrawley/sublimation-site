@@ -1,5 +1,5 @@
 # Картинки форматов (порошок, кусочки, слайсы) для страниц продуктов: вырезает зелёный фон и кладёт в media/formats/.
-# Запуск: python formats.py ПАПКА_С_PNG [имя ...]   имя файла = ключ продукта + формат: banana-powder.png, apple-3-6-mm.png
+# Запуск: python formats.py ПАПКА_С_PNG [имя ...]   имя файла = ключ продукта + формат: banana-powder.png, apple-1-5-mm.png
 import sys, os, glob
 import numpy as np
 from PIL import Image
