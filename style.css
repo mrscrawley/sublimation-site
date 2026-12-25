@@ -3,7 +3,7 @@
   --bg:#f7f2f0; --bg-rgb:247,242,240; --ink:#0e1723; --mute:#5b6878; --dim:#97a3b2;
   --ice:#2a6fae; --berry:#d4245e; --line:rgba(14,23,35,.1);
   --serif:"Cormorant Garamond",Georgia,serif;
-  --display:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;
+  --display:"Sofia Sans Extra Condensed","Zapas Narrow","Zapas Arial",sans-serif;
   --body:"Geologica",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
   --pad:clamp(18px,4vw,56px); --ease:cubic-bezier(.2,.7,.1,1);
 }

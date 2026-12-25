@@ -76,7 +76,7 @@ def page(path, up, title, desc, body, ld=None):
 <link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{up}favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
-<link rel="stylesheet" href="{up}fonts/fonts.css?v=1">
+<link rel="stylesheet" href="{up}fonts/fonts.css?v=2">
 <link rel="stylesheet" href="{up}{ver('style.css')}">
 <link rel="stylesheet" href="{up}{ver('docs.css')}">
 <link rel="stylesheet" href="{up}catalog/catalog.css?v={V['css']}">
