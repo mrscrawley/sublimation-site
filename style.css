@@ -57,16 +57,16 @@ a:focus-visible{outline:1px solid rgba(212,36,94,.5);outline-offset:6px;border-r
 .logo:focus,.logo:focus-visible{outline:none}
 
 /* первый экран: слева слова, справа фильм. Колонки не пересекаются, края фильма тают в фоне */
-.hero{height:100svh;min-height:560px;z-index:0;display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);align-items:center;padding:0 0 0 var(--pad)}
+.hero{height:100svh;min-height:560px;z-index:0;display:grid;grid-template-columns:38.2vw minmax(0,1fr);align-items:center;padding:0 0 0 var(--pad)}
 .hero-media{position:relative;grid-area:1/2;align-self:stretch;margin-top:62px;cursor:pointer;
-  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.023) 3.7%,rgba(0,0,0,0.124) 7.4%,rgba(0,0,0,0.307) 11.1%,rgba(0,0,0,0.54) 14.9%,rgba(0,0,0,0.771) 18.6%,rgba(0,0,0,0.938) 22.3%,rgba(0,0,0,1) 26%),linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0.053) 2.6%,rgba(0,0,0,0.265) 5.2%,rgba(0,0,0,0.589) 7.8%,rgba(0,0,0,0.882) 10.4%,rgba(0,0,0,1) 13%,rgba(0,0,0,1) 78%,rgba(0,0,0,0.917) 81.7%,rgba(0,0,0,0.698) 85.3%,rgba(0,0,0,0.42) 89%,rgba(0,0,0,0.177) 92.7%,rgba(0,0,0,0.034) 96.3%,rgba(0,0,0,0) 100%);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.023) 3.7%,rgba(0,0,0,0.124) 7.4%,rgba(0,0,0,0.307) 11.1%,rgba(0,0,0,0.54) 14.9%,rgba(0,0,0,0.771) 18.6%,rgba(0,0,0,0.938) 22.3%,rgba(0,0,0,1) 26%),linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0.053) 2.6%,rgba(0,0,0,0.265) 5.2%,rgba(0,0,0,0.589) 7.8%,rgba(0,0,0,0.882) 10.4%,rgba(0,0,0,1) 13%,rgba(0,0,0,1) 78%,rgba(0,0,0,0.917) 81.7%,rgba(0,0,0,0.698) 85.3%,rgba(0,0,0,0.42) 89%,rgba(0,0,0,0.177) 92.7%,rgba(0,0,0,0.034) 96.3%,rgba(0,0,0,0) 100%);mask-composite:intersect}
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.017) 2.5%,rgba(0,0,0,0.091) 5%,rgba(0,0,0,0.23) 7.5%,rgba(0,0,0,0.42) 10%,rgba(0,0,0,0.63) 12.5%,rgba(0,0,0,0.82) 15%,rgba(0,0,0,0.953) 17.5%,rgba(0,0,0,1) 20%),linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0.053) 2.6%,rgba(0,0,0,0.265) 5.2%,rgba(0,0,0,0.589) 7.8%,rgba(0,0,0,0.882) 10.4%,rgba(0,0,0,1) 13%,rgba(0,0,0,1) 78%,rgba(0,0,0,0.917) 81.7%,rgba(0,0,0,0.698) 85.3%,rgba(0,0,0,0.42) 89%,rgba(0,0,0,0.177) 92.7%,rgba(0,0,0,0.034) 96.3%,rgba(0,0,0,0) 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.017) 2.5%,rgba(0,0,0,0.091) 5%,rgba(0,0,0,0.23) 7.5%,rgba(0,0,0,0.42) 10%,rgba(0,0,0,0.63) 12.5%,rgba(0,0,0,0.82) 15%,rgba(0,0,0,0.953) 17.5%,rgba(0,0,0,1) 20%),linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0.053) 2.6%,rgba(0,0,0,0.265) 5.2%,rgba(0,0,0,0.589) 7.8%,rgba(0,0,0,0.882) 10.4%,rgba(0,0,0,1) 13%,rgba(0,0,0,1) 78%,rgba(0,0,0,0.917) 81.7%,rgba(0,0,0,0.698) 85.3%,rgba(0,0,0,0.42) 89%,rgba(0,0,0,0.177) 92.7%,rgba(0,0,0,0.034) 96.3%,rgba(0,0,0,0) 100%);mask-composite:intersect}
 .hero-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero-text{grid-area:1/1;position:relative;padding-top:52px}
+.hero-text{grid-area:1/1;position:relative;z-index:1;width:41vw;padding-top:52px}   /* фильм начинается у последней буквы заголовка: там он ещё прозрачный */
 .hero-title{font-size:clamp(60px,min(9.2vw,25svh),260px);margin-left:-.02em;white-space:nowrap}
 .hero-title .mask{padding-top:.09em;margin-top:-.09em}   /* иначе срезаются точки у Ё */
 .hero-foot{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(12px,2.6vh,24px);margin-top:clamp(14px,3vh,26px)}
-.hero-foot p{max-width:44ch;color:var(--ink);opacity:.78}
+.hero-foot p{max-width:min(44ch,37vw);color:var(--ink);opacity:.78}
 .scroll-cue{display:flex;align-items:center;gap:14px;color:var(--ink);white-space:nowrap}
 .scroll-cue i{width:1px;height:46px;background:linear-gradient(var(--berry),transparent);transform-origin:top;animation:drip 2.2s ease-in-out infinite}
 @keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
@@ -333,7 +333,8 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
   .lang{padding:3px}.lang span{padding:7px 9px 7px calc(9px + .16em)}.lang .knob{top:3px;bottom:3px;left:3px;width:calc(50% - 3px)}
   .hero{display:flex;flex-direction:column;align-items:stretch;padding:58px var(--pad) clamp(20px,4vh,44px)}
   .hero-media{flex:1 1 0;min-height:200px;margin:0 calc(-1*var(--pad));-webkit-mask-image:linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0.053) 2.2%,rgba(0,0,0,0.265) 4.4%,rgba(0,0,0,0.589) 6.6%,rgba(0,0,0,0.882) 8.8%,rgba(0,0,0,1) 11%,rgba(0,0,0,1) 78%,rgba(0,0,0,0.917) 81.7%,rgba(0,0,0,0.698) 85.3%,rgba(0,0,0,0.42) 89%,rgba(0,0,0,0.177) 92.7%,rgba(0,0,0,0.034) 96.3%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0.053) 2.2%,rgba(0,0,0,0.265) 4.4%,rgba(0,0,0,0.589) 6.6%,rgba(0,0,0,0.882) 8.8%,rgba(0,0,0,1) 11%,rgba(0,0,0,1) 78%,rgba(0,0,0,0.917) 81.7%,rgba(0,0,0,0.698) 85.3%,rgba(0,0,0,0.42) 89%,rgba(0,0,0,0.177) 92.7%,rgba(0,0,0,0.034) 96.3%,rgba(0,0,0,0) 100%)}
-  .hero-text{padding-top:16px}
+  .hero-text{padding-top:16px;width:auto}
+  .hero-foot p{max-width:44ch}
   .hero-title{font-size:clamp(56px,min(18vw,13svh),150px)}
   .statement{grid-template-columns:1fr}
   .stage-shade{display:none}
