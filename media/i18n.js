@@ -36,7 +36,7 @@ window.EN = {
 "Класс D":"Class D","Чистое помещение: заморозка, сушка, первичная фасовка и упаковка в одном контуре.":"Cleanroom: freezing, drying, portioning and packing in one controlled zone.",
 "100% ягоды и фрукты.":"100% berries and fruit.",
 "Пришлём":"We’ll send","Оставить заявку":"Request samples","Заявка на образцы":"Sample request","Компания":"Company","Укажите компанию":"Enter your company","Контактное лицо":"Contact person","Телефон или e-mail":"Phone or e-mail","Оставьте телефон или почту":"Leave a phone or e-mail","Объём в месяц, кг":"Monthly volume, kg","Что интересует":"Interested in","Формат":"Format","Комментарий":"Comment","Ответим и согласуем образцы":"We’ll reply and agree on samples","Отправить заявку":"Send request","Заявка принята":"Request received","Спасибо! Свяжемся с вами, чтобы уточнить объёмы и отправить образцы.":"Thank you! We’ll be in touch to confirm volumes and send samples.",
-"Елец, Липецкая область":"Yelets, Lipetsk region","Разделы":"Sections","© 2026 ТТ-Фудпак · концепт сайта":"© 2026 TT-Foodpack · website concept",
+"Елец, Липецкая область":"Yelets, Lipetsk region","Разделы":"Sections","© 2026 ТТ-Фудпак":"© 2026 TT-Foodpack",
 "Поддон с фруктами и ягодами в камере сублимации: вид меняется по стадиям процесса":"Tray of fruit and berries in a freeze-drying chamber, changing stage by stage",
 "Фазовая диаграмма воды с траекторией партии":"Phase diagram of water with the batch path",
 "Сублимированная малина ломается пополам: внутри сухая пористая структура":"Freeze-dried raspberry snapping in half: dry porous structure inside",
