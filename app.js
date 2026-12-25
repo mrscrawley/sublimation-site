@@ -71,10 +71,7 @@ if (!reduce) {
     .to(ld, { yPercent: -100, duration: .9, ease: 'expo.inOut' }, 1.2);
   gsap.from('.hero-title .mask>span', { yPercent: 110, duration: 1.5, ease: 'expo.out', stagger: .14, delay: D });
   gsap.from('.hero-foot', { opacity: 0, y: 24, duration: 1.2, ease: 'power3.out', delay: D + .6 });
-  if (!LITE) gsap.from('.hero-media', { scale: 1.18, duration: 2.6, ease: 'power3.out', delay: D - .4 });
-  /* видео стоит за страницей; «Принцип» наезжает на него, а оно тает целиком, без края */
-  /* на телефоне видео закрывает вуаль .hero-veil, которая просто едет вместе со страницей, без скрипта */
-  if (!LITE) gsap.to('.hero-media', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'center 55%', scrub: true } });
+  if (!LITE) gsap.from('.hero-media', { opacity: 0, scale: 1.08, transformOrigin: '80% 50%', duration: 2.2, ease: 'power3.out', delay: D - .3 });
   if (!LITE) gsap.to('.hero-title', { yPercent: -18, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 }
 
@@ -90,27 +87,29 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
   document.addEventListener('pointerleave', () => cur.classList.remove('on'));
 }
 
-/* фильм: без звука идёт сам, когда виден; по кнопке - с начала и со звуком. Ждёт кнопки только при включённой экономии трафика:
-   оценке скорости сети в браузере верить нельзя, из-за неё фильм не запускался сам */
-{ const sec = document.getElementById('film'), v = document.getElementById('filmVideo'), b = document.getElementById('filmBtn'), pr = sec.querySelector('.film-pr b');
+/* фильм: на первом экране идёт сам, без звука и без финального титра; по кнопке раскрывается на всё окно - целиком и со звуком */
+let filmOn = false;
+{ const dlg = document.getElementById('filmDlg'), v = document.getElementById('filmVideo'), box = document.getElementById('heroMedia'), pr = dlg.querySelector('.film-pr b'), hero = document.getElementById('heroVideo');
   const hevc = v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"'); /* на компьютере всегда 1080p, медленной сети - сжатый сильнее */
-  let loud = false, seen = false;
-  const load = () => { if (!v.src) v.src = `media/film/film-${LITE ? '720' : Q.slow() && hevc ? '1080l' : '1080'}.mp4?v=1`; };
-  const quiet = () => { loud = false; v.muted = true; v.loop = true; sec.classList.remove('play'); };
-  const go = () => { load(); const p = v.play(); if (p) p.catch(() => sec.classList.remove('play')); };
-  const save = () => !!(navigator.connection && navigator.connection.saveData);
-  const auto = () => { if (!loud && !reduce && !save()) go(); };
-  b.onclick = () => {
-    if (loud && !v.paused) { v.pause(); sec.classList.remove('play'); return; }
-    if (!loud) { load(); if (v.currentTime) v.currentTime = 0; }
-    loud = true; v.muted = false; v.loop = false; sec.classList.add('play'); go();
+  const from = () => { const r = box.getBoundingClientRect(); return `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`; };
+  const grow = (back, ms) => reduce || !dlg.animate ? Promise.resolve() : dlg.animate([{ clipPath: from(), opacity: 0 }, { opacity: 1, offset: .22 }, { clipPath: 'inset(0px)', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(.6,0,.1,1)', direction: back ? 'reverse' : 'normal', fill: 'both' }).finished.then(a => { if (!back) a.cancel(); }, () => {});
+  let leaving = false, mouse = false;
+  const play = () => { const p = v.play(); if (p) p.catch(() => {}); };
+  const open = e => {
+    if (dlg.open) return; mouse = !!(e && e.detail);
+    if (!v.src) v.src = `media/film/film-${LITE ? '720' : Q.slow() && hevc ? '1080l' : '1080'}.mp4?v=1`;
+    filmOn = true; hero.pause(); if (lenis) lenis.stop(); document.documentElement.style.overflow = 'hidden';
+    dlg.showModal(); if (v.currentTime) v.currentTime = 0; v.muted = false; play(); grow(false, 800);
   };
-  v.addEventListener('ended', () => { quiet(); if (seen && !reduce) go(); });
-  v.addEventListener('timeupdate', () => { if (v.duration) pr.style.transform = `scaleX(${loud ? v.currentTime / v.duration : 0})`; });
-  new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting;
-    if (!seen) { v.pause(); sec.classList.remove('play'); } else auto(); }, { threshold: .25 }).observe(sec);
-  new IntersectionObserver((e, o) => { if (!e[e.length - 1].isIntersecting) return; o.disconnect(); if (!reduce && !save()) { v.preload = 'auto'; load(); } }, { rootMargin: '100% 0px' }).observe(sec); /* начинаем качать за экран до фильма */
-  setInterval(() => { if (seen && v.paused && !document.hidden) auto(); }, 1500); /* если браузер не дал начать сразу */
+  const shut = () => { if (leaving || !dlg.open) return; leaving = true; v.pause(); grow(true, 480).then(() => dlg.close()); };
+  dlg.addEventListener('close', () => { leaving = filmOn = false; v.pause(); dlg.getAnimations().forEach(a => a.cancel()); document.documentElement.style.overflow = ''; if (lenis) lenis.start(); if (mouse && document.activeElement) document.activeElement.blur(); hero.dispatchEvent(new Event('canplay')); });
+  dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+  document.getElementById('filmBtn').onclick = box.onclick = open;
+  document.getElementById('filmClose').onclick = shut;
+  document.getElementById('filmPause').onclick = v.onclick = () => v.paused ? play() : v.pause();
+  ['play', 'pause'].forEach(e => v.addEventListener(e, () => dlg.classList.toggle('play', !v.paused)));
+  v.addEventListener('ended', shut);
+  v.addEventListener('timeupdate', () => { if (v.duration) pr.style.transform = `scaleX(${v.currentTime / v.duration})`; });
 }
 
 /* принцип: слова проявляются по прокрутке */
@@ -724,10 +723,10 @@ if (!reduce) {
   const fallback = () => {
     if (!LITE || reduce || anim || !vis) return;
     const a = anim = new Image(); a.className = 'hero-anim'; a.alt = '';
-    a.onerror = () => { a.onerror = null; a.src = 'media/hero-60.jpg'; a.classList.add('still'); };
-    a.src = 'media/hero-p60.mp4?v=1'; v.after(a);
+    a.onerror = () => { a.onerror = null; a.src = 'media/film/hero.jpg?v=1'; a.classList.add('still'); };
+    a.src = 'media/film/hero-m.mp4?v=1'; v.after(a);
   };
-  const go = () => { if (!vis) return; const p = v.play(); if (p && p.then) p.then(drop, e => { if (e && e.name === 'NotAllowedError') fallback(); }); };
+  const go = () => { if (!vis || filmOn) return; const p = v.play(); if (p && p.then) p.then(drop, e => { if (e && e.name === 'NotAllowedError') fallback(); }); };
   go();
   /* видео не успевает грузиться: одна пауза, пока не накопится запас, вместо десятков мелких остановок */
   let hold = 0;
@@ -738,7 +737,7 @@ if (!reduce) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
   /* вернуть ролик может только прокрутка к началу: в самом низу страницы ScrollTrigger тоже считает себя неактивным */
   const show = on => { if (on === vis) return; vis = on; box.style.visibility = on ? '' : 'hidden'; if (on) go(); else { v.pause(); drop(); } };
-  ScrollTrigger.create({ trigger: LITE ? '.hero' : '.statement', start: LITE ? '95% top' : 'center 50%', end: 'max', onEnter: () => show(false), onLeaveBack: () => show(true), onRefresh: s => show(s.scroll() < s.start) });
+  ScrollTrigger.create({ trigger: '.hero', start: '95% top', end: 'max', onEnter: () => show(false), onLeaveBack: () => show(true), onRefresh: s => show(s.scroll() < s.start) });
 })();
 })();
 

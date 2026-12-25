@@ -56,18 +56,17 @@ h1,h2,h3{font-family:var(--display);font-weight:300;text-transform:uppercase;let
 a:focus-visible{outline:1px solid rgba(212,36,94,.5);outline-offset:6px;border-radius:4px}
 .logo:focus,.logo:focus-visible{outline:none}
 
-/* первый экран */
-.hero{height:100svh;min-height:560px;overflow:visible;z-index:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(72px,11vh,96px) var(--pad) clamp(40px,8vh,90px)}
-.hero-media{position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:opacity,transform}
-/* видео закреплено за страницей и растворяется по прокрутке целиком — краёв нет */
-.hero-media video{width:100%;height:100%;object-fit:cover;object-position:62% 50%;transform:translateX(25%);
-  /* левый край видео растворяется, чтобы сдвиг вправо не давал линии */
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 32%);mask-image:linear-gradient(90deg,transparent 0%,#000 32%)}
-@media (max-width:900px){.hero-media video{object-position:68% 50%;transform:none;-webkit-mask-image:none;mask-image:none}}
-.hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--bg-rgb),.92) 0%,rgba(var(--bg-rgb),.6) 34%,rgba(var(--bg-rgb),0) 60%),linear-gradient(180deg,rgba(var(--bg-rgb),.55) 0%,rgba(var(--bg-rgb),0) 22%)}
-.hero-title{position:relative;font-size:clamp(64px,min(15vw,25svh),300px);margin-left:-.02em}
-.hero-foot{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-top:clamp(14px,3vh,26px)}
-.hero-foot p{max-width:48ch;color:var(--ink);opacity:.78}
+/* первый экран: слева слова, справа фильм. Колонки не пересекаются, края фильма тают в фоне */
+.hero{height:100svh;min-height:560px;z-index:0;display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);align-items:center;padding:0 0 0 var(--pad)}
+.hero-media{position:relative;grid-area:1/2;align-self:stretch;margin-top:62px;cursor:pointer;
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.023) 3.7%,rgba(0,0,0,0.124) 7.4%,rgba(0,0,0,0.307) 11.1%,rgba(0,0,0,0.54) 14.9%,rgba(0,0,0,0.771) 18.6%,rgba(0,0,0,0.938) 22.3%,rgba(0,0,0,1) 26%),linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0.053) 2.6%,rgba(0,0,0,0.265) 5.2%,rgba(0,0,0,0.589) 7.8%,rgba(0,0,0,0.882) 10.4%,rgba(0,0,0,1) 13%,rgba(0,0,0,1) 78%,rgba(0,0,0,0.917) 81.7%,rgba(0,0,0,0.698) 85.3%,rgba(0,0,0,0.42) 89%,rgba(0,0,0,0.177) 92.7%,rgba(0,0,0,0.034) 96.3%,rgba(0,0,0,0) 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.023) 3.7%,rgba(0,0,0,0.124) 7.4%,rgba(0,0,0,0.307) 11.1%,rgba(0,0,0,0.54) 14.9%,rgba(0,0,0,0.771) 18.6%,rgba(0,0,0,0.938) 22.3%,rgba(0,0,0,1) 26%),linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0.053) 2.6%,rgba(0,0,0,0.265) 5.2%,rgba(0,0,0,0.589) 7.8%,rgba(0,0,0,0.882) 10.4%,rgba(0,0,0,1) 13%,rgba(0,0,0,1) 78%,rgba(0,0,0,0.917) 81.7%,rgba(0,0,0,0.698) 85.3%,rgba(0,0,0,0.42) 89%,rgba(0,0,0,0.177) 92.7%,rgba(0,0,0,0.034) 96.3%,rgba(0,0,0,0) 100%);mask-composite:intersect}
+.hero-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-text{grid-area:1/1;position:relative;padding-top:52px}
+.hero-title{font-size:clamp(60px,min(9.2vw,25svh),260px);margin-left:-.02em;white-space:nowrap}
+.hero-title .mask{padding-top:.09em;margin-top:-.09em}   /* иначе срезаются точки у Ё */
+.hero-foot{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(12px,2.6vh,24px);margin-top:clamp(14px,3vh,26px)}
+.hero-foot p{max-width:44ch;color:var(--ink);opacity:.78}
 .scroll-cue{display:flex;align-items:center;gap:14px;color:var(--ink);white-space:nowrap}
 .scroll-cue i{width:1px;height:46px;background:linear-gradient(var(--berry),transparent);transform-origin:top;animation:drip 2.2s ease-in-out infinite}
 @keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
@@ -332,9 +331,10 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
   .hide-m{display:none}
   .nav-cta{padding:10px 16px}
   .lang{padding:3px}.lang span{padding:7px 9px 7px calc(9px + .16em)}.lang .knob{top:3px;bottom:3px;left:3px;width:calc(50% - 3px)}
-  .hero{justify-content:flex-end;padding-bottom:clamp(28px,5vh,48px)}
-  .hero-shade{background:linear-gradient(180deg,rgba(var(--bg-rgb),.6) 0%,rgba(var(--bg-rgb),0) 18%,rgba(var(--bg-rgb),0) 34%,rgba(var(--bg-rgb),.82) 50%,rgba(var(--bg-rgb),.96) 60%,var(--bg) 100%)}
-  .hero-foot{flex-direction:column;align-items:flex-start}
+  .hero{display:flex;flex-direction:column;align-items:stretch;padding:58px var(--pad) clamp(20px,4vh,44px)}
+  .hero-media{flex:1 1 0;min-height:200px;margin:0 calc(-1*var(--pad));-webkit-mask-image:linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0.053) 2.2%,rgba(0,0,0,0.265) 4.4%,rgba(0,0,0,0.589) 6.6%,rgba(0,0,0,0.882) 8.8%,rgba(0,0,0,1) 11%,rgba(0,0,0,1) 78%,rgba(0,0,0,0.917) 81.7%,rgba(0,0,0,0.698) 85.3%,rgba(0,0,0,0.42) 89%,rgba(0,0,0,0.177) 92.7%,rgba(0,0,0,0.034) 96.3%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0.053) 2.2%,rgba(0,0,0,0.265) 4.4%,rgba(0,0,0,0.589) 6.6%,rgba(0,0,0,0.882) 8.8%,rgba(0,0,0,1) 11%,rgba(0,0,0,1) 78%,rgba(0,0,0,0.917) 81.7%,rgba(0,0,0,0.698) 85.3%,rgba(0,0,0,0.42) 89%,rgba(0,0,0,0.177) 92.7%,rgba(0,0,0,0.034) 96.3%,rgba(0,0,0,0) 100%)}
+  .hero-text{padding-top:16px}
+  .hero-title{font-size:clamp(56px,min(18vw,13svh),150px)}
   .statement{grid-template-columns:1fr}
   .stage-shade{display:none}
   .hud{top:auto;bottom:82px;left:var(--pad);right:var(--pad);width:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0}
@@ -368,7 +368,7 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 }
 
 /* телефон: убираем то, что заставляет браузер перерисовывать весь экран при прокрутке */
-.hero-media .hero-anim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%}
+.hero-media .hero-anim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-media .hero-anim.still{animation:heroDrift 24s ease-in-out infinite alternate}
 @keyframes heroDrift{from{transform:scale(1.04)}to{transform:scale(1.14) translate3d(-2%,-2%,0)}}
 .lite body::after{display:none}
@@ -393,7 +393,6 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
 .lite .rail span::after{transition:width .8s var(--ease)}
 /* панель Safari то прячется, то появляется: закреплённые слои не должны менять размер вместе с ней */
 .lite .atmo{inset:0 0 auto 0;height:100lvh}
-.lite .hero-media{bottom:auto;height:100lvh}
 [hidden]{display:none!important}
 @media (max-width:480px){.nav{gap:10px}.nav-r{gap:8px}.nav .logo{letter-spacing:.16em}.nav-cta{padding:10px 13px;letter-spacing:.1em}.lang span{padding:7px 7px 7px calc(7px + .1em);letter-spacing:.1em}}
 
@@ -405,14 +404,6 @@ html:not(.js-scenes) .scene:not(.on){opacity:0}
   .use-list li>.use-img{display:block;grid-column:3;grid-row:1/4;align-self:center;width:104px;height:104px;object-fit:contain}
   .use-list li::before{display:none}.use-list li.on b{color:inherit}
 }
-
-/* телефон: вуаль цвета фона. Начинается там, где видео уже почти белое, поэтому в покое не видна;
-   при прокрутке поднимается и закрывает видео. Ниже снова тает, когда видео уже выключено */
-.hero-veil{display:none}
-.lite .hero-veil{display:block;position:absolute;z-index:-1;pointer-events:none;left:0;right:0;top:36%;height:290%;
-  background:linear-gradient(180deg,rgba(var(--bg-rgb),0) 0,rgba(var(--bg-rgb),.06) 2.5%,rgba(var(--bg-rgb),.24) 5.5%,rgba(var(--bg-rgb),.52) 8.5%,rgba(var(--bg-rgb),.8) 11.5%,rgba(var(--bg-rgb),.95) 14%,var(--bg) 16.5%,var(--bg) 80%,rgba(var(--bg-rgb),0) 100%)}
-
-
 
 /* вращение: холст повторяет рамку фото с запасом по краям (кадр ролика шире фото в 1024/820 раза) */
 .spin{position:absolute;inset:2.9%;width:94.2%;height:94.2%;opacity:0;pointer-events:none;transition:opacity .45s}
@@ -430,17 +421,20 @@ html[lang=en] .wordmark{font-size:24.4vw}
 .v-open{font-size:16px;padding:4px 0 3px;background:linear-gradient(var(--berry),var(--berry)) 0 100%/100% 1px no-repeat;transition:color .3s}.v-open:hover{color:var(--berry)}
 
 /* фильм: во всю ширину, верх и низ тают в фоне страницы */
-.film{margin-top:calc(-1*clamp(40px,6vw,100px))}
-.film-ph{position:relative;width:100%;aspect-ratio:16/9;max-height:100svh;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
-.film-ph video{display:block;width:100%;height:100%;object-fit:cover}
-.film-ph.full{-webkit-mask-image:none;mask-image:none}
-.film-bar{display:flex;align-items:center;gap:28px;padding:22px var(--pad) 0}
-.film-btn{display:inline-flex;align-items:center;gap:12px;padding:8px 0;background:none;border:0;color:var(--berry);font-family:var(--body);font-size:17px;cursor:pointer}
-.film-btn svg{width:26px;height:26px;fill:currentColor}.film-btn .fi-pause,.film-btn .fl-b{display:none}
-.film.play .fi-pause,.film.play .fl-b{display:inline}.film.play .fi-play,.film.play .fl-a{display:none}
-.film-btn:focus-visible{outline:2px solid var(--berry);outline-offset:6px}
+.film-btn{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;background:none;border:0;color:var(--berry);font-family:var(--body);font-size:17px;cursor:pointer}
+.film-btn svg{width:26px;height:26px;margin-left:-7px;fill:currentColor;flex:none}
+.film-btn:focus-visible,.film-x:focus-visible{outline:2px solid var(--berry);outline-offset:6px}
+/* фильм со звуком: раскрывается из первого экрана на всё окно */
+.film-dlg{border:0;padding:0;margin:0;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--bg);overflow:hidden}
+.film-dlg::backdrop{background:none}
+.film-dlg[open]{display:flex;flex-direction:column}
+.film-dlg video{flex:1;min-height:0;width:100%;object-fit:contain;cursor:pointer}
+.film-bar{display:flex;align-items:center;gap:28px;padding:10px var(--pad) max(12px,env(safe-area-inset-bottom))}
+.film-bar .film-btn{min-width:128px}
+.film-dlg .fi-pause,.film-dlg .fl-b,.film-dlg.play .fi-play,.film-dlg.play .fl-a{display:none}.film-dlg.play .fi-pause,.film-dlg.play .fl-b{display:inline}
 .film-pr{flex:1;height:1px;background:var(--line)}.film-pr b{display:block;height:1px;background:var(--berry);transform:scaleX(0);transform-origin:0 0}
-@media (max-width:900px){.film-bar{flex-wrap:wrap;gap:6px 22px;padding-top:14px}.film-pr{flex:1 0 100%}}
+.film-x{border:0;background:none;color:var(--ink);font:300 34px/1 var(--body);cursor:pointer;width:44px;height:44px;flex:none}
+.has-cdot .film-dlg,.has-cdot .film-dlg *{cursor:default!important}.has-cdot .film-dlg button,.has-cdot .film-dlg video{cursor:pointer!important}
 
 /* пять пунктов меню на небольших ноутбуках и планшетах */
 @media (min-width:901px) and (max-width:1180px){.nav{gap:16px}.nav nav{gap:clamp(12px,1.7vw,20px)}.nav nav a,.nav-cta{letter-spacing:.05em}.nav-r{gap:10px}.nav-cta{padding-left:14px;padding-right:14px}}

@@ -50,10 +50,10 @@ def rebase(h, up):
 
 def pic(key, x):   # своя картинка формата; у «целой» её нет - там вращается ролик
     if x['kind'] == 'whole': return {}
-    if key == 'strawberry' and x['slug'] != '1-5-mm': return dict(img=f"../../media/fmt-{x['kind']}.webp?v=2")
+    if key == 'strawberry' and x['slug'] != '1-5-mm': return dict(img=f"../../media/fmt-{x['kind']}.webp?v=3")
     f = f"media/formats/{key}-{x['kind'] if x['kind'] != 'pieces' else x['slug']}.webp"
     assert os.path.exists(f'{ROOT}/{f}'), f
-    return dict(img=f'../../{f}?v=2')
+    return dict(img=f'../../{f}?v=3')
 
 def page(path, up, title, desc, body, ld=None):
     url = SITE + path
