@@ -60,7 +60,7 @@
     const { key, forms } = JSON.parse(data.textContent), tabs = [...$('forms').children], pdf = $('getPdf'), ask = $('ask');
     /* у каждого формата, кроме «целой», своя картинка: качаем их заранее, меняем только когда новая готова */
     const box = document.querySelector('.vimg'), first = box.querySelector('.own'), whole = box.querySelector('.fly'); let cur = 0;
-    const own = forms.map((f, i) => { if (!f.img) return null; if (!i && first) return first; const m = new Image(); m.className = 'own float' + (f.wide ? ' wide' : ''); m.alt = `${document.querySelector('.p-hero h1').textContent}, сублимированная`; m.decoding = 'async'; box.appendChild(m); return m; });
+    const own = forms.map((f, i) => { if (!f.img) return null; if (!i && first) return first; const m = new Image(); m.className = 'own float'; m.alt = `${document.querySelector('.p-hero h1').textContent}, сублимированная`; m.decoding = 'async'; box.appendChild(m); return m; });
     const face = () => { const m = own[cur]; if (m && !m.src) m.src = forms[cur].img; if (m && !(m.complete && m.naturalWidth)) { m.onload = face; return; } own.forEach(o => o && o.classList.toggle('on', o === m)); box.classList.toggle('alt', !!m); };
     const ahead = () => own.forEach((m, i) => { if (m && !m.src) m.src = forms[i].img; });
     if (document.readyState === 'complete') ahead(); else addEventListener('load', ahead);
