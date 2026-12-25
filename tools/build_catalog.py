@@ -6,7 +6,7 @@ import os, re, json, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://mrscrawley.github.io/sublimation-site/'
-V = {'css': 5, 'js': 4}
+V = {'css': 5, 'js': 5}
 W, P, S = 'whole', 'pieces', 'slices'
 D = 'powder'
 # ключ картинки, адрес, название, прилагательное, фон, цвет по спецификации, кг свежих на 1 кг, влага, форматы (вид, подпись, адрес формата, есть ли PDF)

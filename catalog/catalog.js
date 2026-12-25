@@ -21,7 +21,7 @@
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) {
       if (!/\S/.test(n.data) || n.parentElement.closest('script')) continue;
-      if (!ru.has(n)) { if (!/[а-яё]/i.test(n.data)) continue; ru.set(n, n.data); }
+      if (!ru.has(n)) { if (!/[а-яё]|^\s*8\s\(/i.test(n.data)) continue; ru.set(n, n.data); }
       const t = lang === 'en' ? tr(ru.get(n)) : ru.get(n); if (n.data !== t) n.data = t;
     }
     document.querySelectorAll('[aria-label],[alt]').forEach(e => ATTR.forEach(a => {

@@ -127,5 +127,10 @@ window.EN = {
 "Фильм: от ягоды в поле до готового продукта":"Film: from the berry in the field to the finished product","Смотреть фильм со звуком":"Watch the film with sound","Смотреть":"Play","Пауза":"Pause",
 "Короб, нетто":"Carton, net",
 "Отгрузка":"Dispatch",
-"Елец или Воскресенск, Московская область":"Yelets or Voskresensk, Moscow region"
+"Елец или Воскресенск, Московская область":"Yelets or Voskresensk, Moscow region",
+"Контакты":"Contacts","Адрес":"Address",
+"8 (495) 085-11-70":"+7 (495) 085-11-70",
+"140055, Московская область, г. Котельники, ул. Сосновая, дом 1, корпус 3":"1 Sosnovaya St., bldg. 3, Kotelniki, Moscow region, 140055, Russia",
+"399776, Липецкая область, г. Елец, ул. Новолипецкая, д. 1А":"1A Novolipetskaya St., Yelets, Lipetsk region, 399776, Russia",
+"399776, г. Елец, ул. Новолипецкая, д. 1А":"1A Novolipetskaya St., Yelets, 399776, Russia"
 };
