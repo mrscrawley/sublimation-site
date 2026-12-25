@@ -44,16 +44,34 @@ if (!reduce && !LITE && window.Lenis) {
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
+/* переход к разделу: встаём его заголовком сразу под шапку, а не на верхний отступ; «Процесс» закреплён - его ставим целиком */
+const levelOf = el => {
+  const h2 = el.id === 'process' || el.id === 'top' ? null : el.querySelector('h2'), lab = h2 && h2.previousElementSibling;
+  const h = lab && lab.matches('.mono') ? lab : h2, nav = document.querySelector('.nav');
+  let y = (h || el).getBoundingClientRect().top + scrollY - (h ? nav.offsetHeight + 28 : 0);
+  /* в спецификации заголовок прилипает к экрану, по нему место не определить: считаем по началу самого раздела */
+  if (el.id === 'spec') y = el.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(el).paddingTop) - nav.offsetHeight - (LITE ? 28 : 44);
+  return y;
+};
+const goTo = (el, now) => {
+  const y = levelOf(el);
+  if (lenis) lenis.scrollTo(y, now ? { immediate: true, force: true } : { duration: 1.6 });
+  else scrollTo({ top: y, behavior: now ? 'instant' : reduce ? 'auto' : 'smooth' });
+};
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const el = document.querySelector(a.getAttribute('href')); if (!el) return;
   e.preventDefault(); if (e.detail) a.blur(); // после клика мышью рамка фокуса на пункте не нужна
-  /* встаём заголовком секции сразу под шапку, а не на её верхний отступ; «Процесс» закреплён - его ставим целиком */
-  const h2 = el.id === 'process' || el.id === 'top' ? null : el.querySelector('h2'), lab = h2 && h2.previousElementSibling;
-  const h = lab && lab.matches('.mono') ? lab : h2, nav = document.querySelector('.nav');
-  const off = h ? -((nav ? nav.offsetHeight : 0) + 28) : 0;
-  if (lenis) lenis.scrollTo(h || el, { duration: 1.6, offset: off });
-  else scrollTo({ top: (h || el).getBoundingClientRect().top + scrollY + off, behavior: reduce ? 'auto' : 'smooth' });
+  goTo(el);
 }));
+/* пришли по ссылке с другой страницы (…/#spec): тот же уровень. При обновлении страницы и если уже листают - не трогаем */
+{ const el = location.hash.length > 1 && !location.search && document.getElementById(location.hash.slice(1)), nt = performance.getEntriesByType('navigation')[0];
+  if (el && (!nt || nt.type === 'navigate')) {
+    let busy = false; const ev = ['wheel', 'touchstart', 'keydown', 'pointerdown'], hit = () => { busy = true; };
+    ev.forEach(n => addEventListener(n, hit, { passive: true, once: true }));
+    /* пока страница грузится, браузер сам держит её у раздела: через отступ подсказываем ему тот же уровень */
+    const put = () => { if (busy) return; el.style.scrollMarginTop = el.getBoundingClientRect().top + scrollY - levelOf(el) + 'px'; goTo(el, true); };
+    requestAnimationFrame(put); if (document.fonts) document.fonts.ready.then(put); addEventListener('load', () => setTimeout(put, 60));   // сразу, со шрифтами и когда всё загрузилось
+  } }
 
 /* шапка */
 const nav = document.getElementById('nav');
